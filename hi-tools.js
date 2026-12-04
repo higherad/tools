@@ -4,7 +4,7 @@
  */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js";
-import { getAuth }        from "https://www.gstatic.com/firebasejs/10.10.0/firebase-auth.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-auth.js";
 import { getDatabase }    from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
 
 const firebaseConfig = {
@@ -21,3 +21,12 @@ const firebaseConfig = {
 export const app  = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db   = getDatabase(app);
+
+// 서버 계정을 쓰는 매크로 서버 호출용 — tools 로그인 토큰(uid tools_{id})을 붙임. 일반 <script>에서도 쓰게 window에도 둠
+const authReady = new Promise(r => { const off = onAuthStateChanged(auth, () => { off(); r(); }); });
+export async function authHeaders(extra = {}) {
+  await authReady;
+  const u = auth.currentUser;
+  return u ? { ...extra, Authorization: `Bearer ${await u.getIdToken()}` } : extra;
+}
+window.toolsAuthHeaders = authHeaders;

@@ -378,7 +378,7 @@ async function loadList() {
 
   try {
     const url = mid ? `${SERVER}/list?mid=${encodeURIComponent(mid)}` : `${SERVER}/list`;
-    const res  = await fetch(url, { signal: AbortSignal.timeout(120000) });
+    const res  = await fetch(url, { headers: await window.toolsAuthHeaders(), signal: AbortSignal.timeout(120000) });
     const json = await res.json();
 
     if (!json.success) throw new Error(json.message || '서버 오류');
@@ -467,7 +467,7 @@ async function fetchFormIfNeeded(item) {
   if (item.form_data && Object.keys(item.form_data).length > 0) return;
   try {
     const params = new URLSearchParams({ pcode: item.pcode, uid_b64: item.uid_b64, adrole: item.adrole });
-    const res  = await fetch(`${SERVER}/form?${params}`, { signal: AbortSignal.timeout(15000) });
+    const res  = await fetch(`${SERVER}/form?${params}`, { headers: await window.toolsAuthHeaders(), signal: AbortSignal.timeout(15000) });
     const json = await res.json();
     if (json.success) {
       item.form_data   = json.form_data;
@@ -558,7 +558,7 @@ async function openModal(idx) {
 
   try {
     const params = new URLSearchParams({ pcode: item.pcode, uid_b64: item.uid_b64, adrole: item.adrole });
-    const res  = await fetch(`${SERVER}/form?${params}`, { signal: AbortSignal.timeout(15000) });
+    const res  = await fetch(`${SERVER}/form?${params}`, { headers: await window.toolsAuthHeaders(), signal: AbortSignal.timeout(15000) });
     const json = await res.json();
     if (json.success) {
       item.form_data   = json.form_data;
@@ -609,7 +609,7 @@ async function doRestore(item) {
   try {
     const res  = await fetch(`${SERVER}/restore`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await window.toolsAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ pcode: item.pcode, uid_b64: item.uid_b64, adrole: item.adrole, form_data: item.form_data || null }),
       signal: AbortSignal.timeout(60000),
     });

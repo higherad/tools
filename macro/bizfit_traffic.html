@@ -296,7 +296,7 @@ async function runProcess() {
   try {
     const res = await fetch(`${SERVER}/run-stream`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await window.toolsAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({}),
       signal: AbortSignal.timeout(300000),
     });
