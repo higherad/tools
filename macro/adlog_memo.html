@@ -369,7 +369,7 @@ async function runProcess() {
   try {
     const res = await fetch(`${SERVER}/process-stream`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await window.toolsAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ entries: payload }),
     });
     if (!res.ok) throw new Error(`서버 오류 (${res.status})`);
