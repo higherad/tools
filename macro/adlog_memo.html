@@ -123,7 +123,6 @@
   }
   .excel-upload-area .upload-icon { font-size: 28px; margin-bottom: 6px; }
   .excel-upload-area .upload-text { font-size: 13px; font-weight: 600; color: #4a5568; }
-  .excel-upload-area .upload-hint { font-size: 11px; color: #a0aec0; margin-top: 3px; }
 
   .excel-tpl-btn { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:5px; border:1px solid #bbdefb; background:#fff; color:#0277bd; text-decoration:none; cursor:pointer; transition:all .15s; }
   .excel-tpl-btn:hover { background:#e3f2fd; border-color:#0277bd; }
@@ -145,7 +144,6 @@
         <div class="excel-upload-area" id="excel-drop-zone" onclick="document.getElementById('excel-file-input').click()">
           <div class="upload-icon">📊</div>
           <div class="upload-text">엑셀 파일을 끌어다 놓거나 클릭해서 올리기</div>
-          <div class="upload-hint">MID / 변경조건 / 변경결과 / 삭제조건</div>
         </div>
         <input type="file" id="excel-file-input" accept=".xlsx,.xls" style="display:none;" onchange="loadExcel(this.files[0])" />
         <div id="excel-status" style="font-size:11.5px;color:#718096;margin-top:6px;text-align:center;"></div>
