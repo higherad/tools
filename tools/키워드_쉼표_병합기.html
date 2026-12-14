@@ -180,7 +180,11 @@
     button#split:hover { background: #0284c7; }
     button#split-clear { background: #f1f5f9; color: var(--secondary); }
     button#split-clear:hover { background: #e2e8f0; }
-    #remove-words { margin-bottom: 20px; width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; height: 42px; outline: none; }
+    .ha-info { position: relative; top: -1px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 15px; height: 15px; border-radius: 50%; border: 1px solid #94a3b8; color: #64748b; font-size: 10px; font-weight: 700; cursor: help; outline: none; }
+    .ha-info::before { content: 'i'; }
+    .ha-info:hover::after, .ha-info:focus::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 10; white-space: pre; background: #1e293b; color: #fff; font-size: 12px; font-weight: 400; line-height: 1.6; padding: 8px 10px; border-radius: 6px; }
+    #remove-card { grid-column: 1 / -1; padding: 16px 24px; }
+    #remove-words { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; height: 42px; outline: none; }
 
     .label-row {
       display: flex;
@@ -289,6 +293,11 @@
   </header>
 
   <div class="two-col">
+    <!-- 지울 단어 (병합·분리 공용) -->
+    <div class="main-card" id="remove-card">
+      <label>지울 단어 <span class="ha-info" tabindex="0" aria-label="지울 단어 설명" data-tip="· 쉼표로 구분&#10;· 병합·분리 둘 다 적용&#10;· 비워두면 그대로"></span></label>
+      <input id="remove-words" type="text" placeholder="주변,포장" />
+    </div>
     <!-- 병합 카드 -->
     <div class="main-card">
       <div class="section-title">쉼표 병합</div>
@@ -297,8 +306,6 @@
         <button id="random-toggle" type="button">랜덤 OFF</button>
       </div>
       <textarea id="keywords" placeholder="키워드를 한 줄에 하나씩 입력하세요..."></textarea>
-      <label>지울 단어 (쉼표로 구분, 비워두면 그대로)</label>
-      <input id="remove-words" type="text" placeholder="주변,포장" />
 
       <div class="config-grid">
         <div class="input-group">
@@ -462,13 +469,7 @@
 
   function convert() {
     globalKeywords = parseKeywords(keywordsEl.value);
-    const words = removeWordsEl.value.split(',').map(s => s.trim()).filter(Boolean);
-    removedResult.innerHTML = '';
-    if (words.length) {
-      const removed = globalKeywords.filter(k => hasWord(k, words));
-      globalKeywords = globalKeywords.filter(k => !hasWord(k, words));
-      showRemovedList(removed);
-    }
+    globalKeywords = applyRemove(globalKeywords);
     if (globalKeywords.length === 0) { results.innerHTML = ''; info.textContent = ''; return; }
     if (randomOn) globalKeywords = shuffle(globalKeywords);
     splitInfo.textContent = '';
@@ -480,14 +481,13 @@
   function doSplit() {
     const input = splitKeywordsEl.value.trim();
     if (!input) return;
-    const keywords = input.split(',').map(s => s.trim()).filter(Boolean);
+    const keywords = applyRemove(input.split(',').map(s => s.trim()).filter(Boolean));
     const resultText = keywords.join('\n');
     const height = Math.max(120, Math.min(keywords.length * 26, 400));
 
     globalKeywords = [];
     groupSizes = [];
     info.textContent = '';
-    removedResult.innerHTML = '';
 
     results.innerHTML = `
       <div class="group-box">
@@ -507,6 +507,15 @@
       const ta = e.target.closest('.group-box').querySelector('.result-area');
       copyWithEffect(e.target, () => ta.value);
     });
+  }
+
+  // 지울 단어가 들어간 키워드를 빼고, 빠진 건 '제거된 키워드'로 표시
+  function applyRemove(list) {
+    const words = removeWordsEl.value.split(',').map(s => s.trim()).filter(Boolean);
+    removedResult.innerHTML = '';
+    if (!words.length) return list;
+    showRemovedList(list.filter(k => hasWord(k, words)));
+    return list.filter(k => !hasWord(k, words));
   }
 
   // 지울 단어 때문에 빠진 키워드를 줄 단위로 따로 보여줌 (그룹 개수 바꿔도 유지되게 results 밖에 둠)
@@ -534,7 +543,6 @@
   convertBtn.addEventListener('click', convert);
   clearBtn.addEventListener('click', () => {
     keywordsEl.value = '';
-    removeWordsEl.value = '';
     removedResult.innerHTML = '';
     globalKeywords = [];
     groupSizes = [];
@@ -547,6 +555,7 @@
     splitKeywordsEl.value = '';
     splitInfo.textContent = '';
     results.innerHTML = '';
+    removedResult.innerHTML = '';
   });
 
   // ── Firebase (부모 창 연동) ──
