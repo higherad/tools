@@ -465,10 +465,11 @@
     const words = removeWordsEl.value.split(',').map(s => s.trim()).filter(Boolean);
     removedResult.innerHTML = '';
     if (words.length) {
-      globalKeywords = removeWords(globalKeywords, words);
-      showRemovedList(globalKeywords);
+      const removed = globalKeywords.filter(k => hasWord(k, words));
+      globalKeywords = globalKeywords.filter(k => !hasWord(k, words));
+      showRemovedList(removed);
     }
-    if (globalKeywords.length === 0) return;
+    if (globalKeywords.length === 0) { results.innerHTML = ''; info.textContent = ''; return; }
     if (randomOn) globalKeywords = shuffle(globalKeywords);
     splitInfo.textContent = '';
     groupSizes = calculateGroupSizes(globalKeywords.length, Number(baseCountEl.value) || 1, Number(groupCountEl.value) || 1);
@@ -508,13 +509,13 @@
     });
   }
 
-  // 지울 단어 뺀 키워드를 줄 단위로 따로 보여줌 (그룹 개수 바꿔도 유지되게 results 밖에 둠)
+  // 지울 단어 때문에 빠진 키워드를 줄 단위로 따로 보여줌 (그룹 개수 바꿔도 유지되게 results 밖에 둠)
   function showRemovedList(list) {
     const height = Math.max(120, Math.min(list.length * 26, 400));
     removedResult.innerHTML = `
       <div class="group-box" style="margin-top:24px">
         <div class="group-header">
-          <div class="group-title" style="color:#ef4444">단어 뺀 키워드</div>
+          <div class="group-title" style="color:#ef4444">제거된 키워드</div>
           <button class="copy-btn" id="remove-copy-btn">복사</button>
         </div>
         <div class="group-info-row"><span>키워드 ${list.length}개</span></div>
@@ -525,12 +526,11 @@
     document.getElementById('remove-copy-btn').addEventListener('click', e => copyWithEffect(e.target, () => ta.value));
   }
 
-  // 띄어쓰기 단위로 정확히 같은 단어만 지움 (포장 → '포장마차'는 그대로)
-  function removeWords(lines, words) {
-    const del = new Set(words);
-    return lines.map(l => l.split(/\s+/).filter(w => w && !del.has(w)).join(' ')).filter(Boolean);
+  // 글자가 붙어서 들어 있으면 해당 (포장 → '포장마차' O, 띄어쓴 '노포 장집' X)
+  function hasWord(kw, words) {
+    return words.some(w => kw.includes(w));
   }
-  console.assert(removeWords(['강남 주변 맛집', '강남 맛집 포장', '포장마차 맛집'], ['주변', '포장']).join('|') === '강남 맛집|강남 맛집|포장마차 맛집');
+  console.assert(['강남 포장마차', '노포 장집', '강남 맛집'].filter(k => hasWord(k, ['포장'])).join('|') === '강남 포장마차');
   convertBtn.addEventListener('click', convert);
   clearBtn.addEventListener('click', () => {
     keywordsEl.value = '';
