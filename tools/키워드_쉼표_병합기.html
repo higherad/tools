@@ -180,13 +180,7 @@
     button#split:hover { background: #0284c7; }
     button#split-clear { background: #f1f5f9; color: var(--secondary); }
     button#split-clear:hover { background: #e2e8f0; }
-    button#remove { background: #ef4444; color: white; }
-    button#remove:hover { background: #dc2626; }
-    button#remove-clear { background: #f1f5f9; color: var(--secondary); }
-    button#remove-clear:hover { background: #e2e8f0; }
-    #remove-card { grid-column: 1 / -1; }
-    #remove-keywords { height: 160px; margin-bottom: 12px; }
-    #remove-words { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; height: 42px; outline: none; }
+    #remove-words { margin-bottom: 20px; width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; height: 42px; outline: none; }
 
     .label-row {
       display: flex;
@@ -303,6 +297,8 @@
         <button id="random-toggle" type="button">랜덤 OFF</button>
       </div>
       <textarea id="keywords" placeholder="키워드를 한 줄에 하나씩 입력하세요..."></textarea>
+      <label>지울 단어 (쉼표로 구분, 비워두면 그대로)</label>
+      <input id="remove-words" type="text" placeholder="주변,포장" />
 
       <div class="config-grid">
         <div class="input-group">
@@ -333,20 +329,9 @@
         <button id="split-clear">초기화</button>
       </div>
     </div>
-    <!-- 단어 제거 카드 -->
-    <div class="main-card" id="remove-card">
-      <div class="section-title">단어 제거</div>
-      <label>키워드 입력</label>
-      <textarea id="remove-keywords" placeholder="키워드를 한 줄에 하나씩 입력하세요..."></textarea>
-      <label>지울 단어 (쉼표로 구분)</label>
-      <input id="remove-words" type="text" placeholder="주변,포장" />
-      <div class="split-btn-row">
-        <button id="remove">제거하기</button>
-        <button id="remove-clear">초기화</button>
-      </div>
-    </div>
   </div>
 
+  <div id="removed-result"></div>
   <div id="results"></div>
 </div>
 
@@ -364,6 +349,8 @@
   const splitInfo       = document.getElementById('split-info');
 
   const results = document.getElementById('results');
+  const removedResult = document.getElementById('removed-result');
+  const removeWordsEl = document.getElementById('remove-words');
 
   const randomToggleBtn = document.getElementById('random-toggle');
   let randomOn = false;
@@ -475,6 +462,12 @@
 
   function convert() {
     globalKeywords = parseKeywords(keywordsEl.value);
+    const words = removeWordsEl.value.split(',').map(s => s.trim()).filter(Boolean);
+    removedResult.innerHTML = '';
+    if (words.length) {
+      globalKeywords = removeWords(globalKeywords, words);
+      showRemovedList(globalKeywords);
+    }
     if (globalKeywords.length === 0) return;
     if (randomOn) globalKeywords = shuffle(globalKeywords);
     splitInfo.textContent = '';
@@ -493,6 +486,7 @@
     globalKeywords = [];
     groupSizes = [];
     info.textContent = '';
+    removedResult.innerHTML = '';
 
     results.innerHTML = `
       <div class="group-box">
@@ -514,44 +508,34 @@
     });
   }
 
+  // 지울 단어 뺀 키워드를 줄 단위로 따로 보여줌 (그룹 개수 바꿔도 유지되게 results 밖에 둠)
+  function showRemovedList(list) {
+    const height = Math.max(120, Math.min(list.length * 26, 400));
+    removedResult.innerHTML = `
+      <div class="group-box" style="margin-top:24px">
+        <div class="group-header">
+          <div class="group-title" style="color:#ef4444">단어 뺀 키워드</div>
+          <button class="copy-btn" id="remove-copy-btn">복사</button>
+        </div>
+        <div class="group-info-row"><span>키워드 ${list.length}개</span></div>
+        <textarea class="result-area split" style="height:${height}px" readonly></textarea>
+      </div>`;
+    const ta = removedResult.querySelector('.result-area');
+    ta.value = list.join('\n');
+    document.getElementById('remove-copy-btn').addEventListener('click', e => copyWithEffect(e.target, () => ta.value));
+  }
+
   // 띄어쓰기 단위로 정확히 같은 단어만 지움 (포장 → '포장마차'는 그대로)
   function removeWords(lines, words) {
     const del = new Set(words);
     return lines.map(l => l.split(/\s+/).filter(w => w && !del.has(w)).join(' ')).filter(Boolean);
   }
-  function doRemove() {
-    const lines = parseKeywords(document.getElementById('remove-keywords').value);
-    const words = document.getElementById('remove-words').value.split(',').map(s => s.trim()).filter(Boolean);
-    if (!lines.length || !words.length) return;
-    const out = removeWords(lines, words);
-    const height = Math.max(120, Math.min(out.length * 26, 400));
-    globalKeywords = [];
-    groupSizes = [];
-    info.textContent = '';
-    splitInfo.textContent = '';
-    results.innerHTML = `
-      <div class="group-box">
-        <div class="group-header">
-          <div class="group-title" style="color:#ef4444">제거 결과</div>
-          <button class="copy-btn" id="remove-copy-btn">복사</button>
-        </div>
-        <div class="group-info-row"><span>키워드 ${out.length}개</span></div>
-        <textarea class="result-area split" style="height:${height}px" readonly></textarea>
-      </div>`;
-    const ta = results.querySelector('.result-area');
-    ta.value = out.join('\n');
-    document.getElementById('remove-copy-btn').addEventListener('click', e => copyWithEffect(e.target, () => ta.value));
-  }
   console.assert(removeWords(['강남 주변 맛집', '강남 맛집 포장', '포장마차 맛집'], ['주변', '포장']).join('|') === '강남 맛집|강남 맛집|포장마차 맛집');
-  document.getElementById('remove').addEventListener('click', doRemove);
-  document.getElementById('remove-clear').addEventListener('click', () => {
-    document.getElementById('remove-keywords').value = '';
-    document.getElementById('remove-words').value = '';
-    results.innerHTML = '';
-  });
   convertBtn.addEventListener('click', convert);
   clearBtn.addEventListener('click', () => {
     keywordsEl.value = '';
+    removeWordsEl.value = '';
+    removedResult.innerHTML = '';
     globalKeywords = [];
     groupSizes = [];
     results.innerHTML = '';
