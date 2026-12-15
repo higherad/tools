@@ -743,7 +743,7 @@
   <script type="module">
     import { db, auth as firebaseAuth } from "./hi-tools.js";
     import { signOut } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-auth.js";
-    import { ref, set, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
+    import { ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
 
     // 1. 로그인 체크 (인증 자체는 body 상단의 인라인 스크립트가 이미 처리함)
     const currentUserId = localStorage.getItem('ha_user');
@@ -935,8 +935,6 @@
       });
     };
 
-    // 기타 기존 함수 유지용 가상 auth 객체 (에러 방지)
-    window.auth = { currentUser: { uid: currentUserId } };
 
     // 파이프라인 완료 배지 — hi/pipeline/allDone 이 오늘 날짜면 카드에 UPDATE 표시
     function getTodayYYMMDD() {
@@ -983,7 +981,6 @@
     let draggedTab = null;
     let tabs = [];
     const MAX_VISIBLE_TABS = 5;
-    let currentActiveFile = null;
 
     const normalizeToolFile = (file) => (file || "").replace(/^★\//, "tools/");
 
@@ -1078,13 +1075,13 @@
       return null;
     }
 
+    const segmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' });
     function createButton(tool) {
       const btn = document.createElement("div");
       btn.className = "tool-button";
       btn.draggable = true;
       btn.dataset.file = tool.file;
 
-      const segmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' });
       const segments = Array.from(segmenter.segment(tool.label));
       const iconPart = segments[0].segment;
       const textPart = segments.slice(1).map(s => s.segment).join('').trim();
@@ -1196,7 +1193,6 @@
 
     function activateTab(file) {
       if (isMobile()) return;
-      currentActiveFile = file;
       const tid = getSafeId(file);
       document.querySelectorAll('.tab, #iframeContainer iframe, .tool-button').forEach(el => el.classList.remove('active'));
       welcome.style.display = "none";
@@ -1227,7 +1223,6 @@
       document.querySelectorAll('.tab, #iframeContainer iframe, .tool-button').forEach(el => el.classList.remove('active'));
       welcome.style.display = "flex";
       if (tabs.length === 0) tabBar.style.display = "none";
-      currentActiveFile = null;
       document.getElementById('tabOverflowBtn')?.remove();
       document.getElementById('tabOverflowMenu')?.remove();
       const mf = document.getElementById('mobileFrame');

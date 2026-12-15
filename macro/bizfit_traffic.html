@@ -256,7 +256,7 @@ function esc(s) {
 function logType(msg) {
   if (msg.startsWith('✅')) return 'success';
   if (msg.startsWith('❌')) return 'fail';
-  if (msg.startsWith('⚠️') || msg.startsWith('⚠')) return 'warn';
+  if (msg.startsWith('⚠')) return 'warn';
   if (/^[▶🔐📋📥📤⚙️🏁🔄]/u.test(msg)) return 'info';
   return '';
 }

@@ -270,8 +270,8 @@ function addLog(msg, type = '') {
 }
 
 function logType(msg) {
-  if (msg.startsWith('✅') || msg.includes('✅')) return 'success';
-  if (msg.startsWith('❌') || msg.includes('❌')) return 'fail';
+  if (msg.includes('✅')) return 'success';
+  if (msg.includes('❌')) return 'fail';
   if (msg.startsWith('⚠')) return 'warn';
   if (/^[▶🔐📥🏁━]/u.test(msg)) return 'info';
   return '';
