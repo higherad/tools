@@ -988,7 +988,7 @@
 
     async function loadDefaultTools() {
       try {
-        const res = await fetch(`tools-manifest.json`);
+        const res = await fetch(`tools-manifest.json`, { cache: "no-cache" }); // 배지(updatedAt)가 브라우저 캐시(10분)로 늦게 뜨지 않게
         if (!res.ok) throw new Error('manifest load failed');
         const list = await res.json();
         if (!Array.isArray(list) || list.length === 0) throw new Error('manifest empty');
@@ -1005,7 +1005,7 @@
 
     async function loadMacroTools() {
       try {
-        const res = await fetch(`macro/manifest.json`);
+        const res = await fetch(`macro/manifest.json`, { cache: "no-cache" });
         if (!res.ok) throw new Error('macro manifest load failed');
         const list = await res.json();
         const container = document.getElementById('macroTools');
@@ -1345,6 +1345,7 @@
       { date: '2026-11-05', text: '[11/5] 순위 그래프 추가(순위표 엑셀을 넣으면 업체별 순위 꺾은선·캠페인 시작일별 구간 보기) · 새 버전 배포 시 새로고침 안내 팝업' },
       { date: '2026-11-19', text: '[11/19] 미션 진행 상황판에 NP 저장 등급표 탭 추가 · NP 트래픽·NS 단독 등급표 11.19 기준 최신화' },
       { date: '2026-12-14', text: '[12/14] 키워드 쉼표 병합기에 지울 단어 추가(쉼표로 넣으면 그 단어가 들어간 키워드는 빼고 병합 · 제거된 키워드 목록 따로 표시)' },
+      { date: '2026-12-18', text: '[12/18] 플레이스 단가 계산기 슬롯 프리셋 추가(일 수·일 타수·단가 저장) · 정산 안내 문구 변경(슬롯 금액 = 슬롯 × 일 수 × 단가)' },
     ];
 
     function initNoticeTicker() {

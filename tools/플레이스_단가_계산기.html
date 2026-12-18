@@ -339,14 +339,15 @@ ${bankLines(Math.ceil(netAmt*(100+vat)/100))}`;
     const price   = num($("#unitPrice").value) || 1300;
     const slots   = num($("#slotCount").value);
     const dateVal = $("#slotDate").value; // "YYYY-MM-DD"
+    const days    = num($("#slotDays").value) || 10;
 
-    const amount = slots * price;
+    const amount = slots * days * price;
     const vatIncluded = Math.ceil(amount * 110 / 100);
 
     // 접수 날짜 넣으면 첫 줄 'M/D 정산안내'
     const head = dateVal ? `${+dateVal.slice(5,7)}/${+dateVal.slice(8,10)} 정산안내\n\n` : "";
     $("#summary1").textContent =
-`${head}• 총 ${fmt(slots)}슬롯 × ${fmt(price)}원 = ${won(amount)} (VAT 별도)
+`${head}• 총 ${fmt(slots)}슬롯 × ${fmt(days)}일 × ${fmt(price)}원 = ${won(amount)} (VAT 별도)
 
 ${bankLines(vatIncluded)}`;
   }
