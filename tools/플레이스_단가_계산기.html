@@ -93,7 +93,7 @@ input[type=number]{-moz-appearance:textfield}
     </div>
   </div>
   <div class="row" id="fieldsRow">
-    <div class="col field" id="slotNameField" style="display:none"><label>슬롯명</label><select id="slotName"><option value="비전">비전</option><option value="포스">포스</option></select></div>
+    <div class="col field" id="slotNameField" style="display:none"><label style="display:flex;align-items:center;gap:4px">슬롯명<span style="flex:1"></span><button class="btn btn-ghost" id="savePreset" title="프리셋 저장" aria-label="프리셋 저장" style="width:18px;height:16px;padding:0;justify-content:center;line-height:1;border-radius:5px;border-width:1px;margin:-3px 0"><svg width="8" height="8" viewBox="0 0 8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 1v6M1 4h6"/></svg></button><button class="btn btn-ghost" id="delPreset" title="프리셋 삭제" aria-label="프리셋 삭제" style="color:var(--error);border-color:#fecaca;width:18px;height:16px;padding:0;justify-content:center;line-height:1;border-radius:5px;border-width:1px;margin:-3px 0"><svg width="8" height="8" viewBox="0 0 8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg></button></label><select id="slotName"></select></div>
     <div class="col field" id="slotDaysField" style="display:none"><label>일 수</label><input type="number" id="slotDays" placeholder="10"/></div>
     <div class="col field" id="slotTypingField" style="display:none"><label>일 타수</label><input type="number" id="slotTyping" placeholder="150"/></div>
     <div id="fieldsDivider" style="display:none"></div>
@@ -102,9 +102,6 @@ input[type=number]{-moz-appearance:textfield}
     <div class="col field" id="goalField"><label>트래픽 전체 목표</label><input type="number" id="trafficGoal" placeholder="0"/></div>
     <div class="col field" id="dateField" style="display:none"><label>접수 날짜</label><input type="date" id="slotDate"/></div>
     <div class="col field" id="slotCountField" style="display:none"><label>슬롯 수</label><input type="number" id="slotCount" placeholder="0"/></div>
-  </div>
-  <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:14px">
-    <button class="btn btn-ghost btn-sm" id="resetAll">초기화</button>
   </div>
 </div>
 
@@ -125,7 +122,6 @@ input[type=number]{-moz-appearance:textfield}
         <div class="ic" style="background:#fff;color:var(--error)">↩️</div>환불 금액 계산기
       </div>
       <div style="display:flex;gap:8px;align-items:center">
-        <button class="btn btn-ghost btn-sm" id="resetRefund" style="color:var(--error)">초기화</button>
         <button class="btn btn-danger btn-sm" id="addRefundBlock">+ 환불 항목 추가</button>
         <button id="closeRefundModal" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:0 4px;line-height:1">✕</button>
       </div>
@@ -154,6 +150,10 @@ input[type=number]{-moz-appearance:textfield}
   const num = v => Number((v??"").toString().replace(/[^0-9.-]/g,""))||0;
   const fmt = n => Math.round(n).toLocaleString();
   const won = n => fmt(n)+"원";
+
+  // 계좌 바로 아래 입금액 — 계좌 보면서 금액 확인
+  const bankLines = dep =>
+    `• 은행: IBK기업은행\n• 계좌: 666-045450-04-013\n• 예금주: 주식회사 하이어애드\n• 입금액: ${won(dep)} (VAT 포함)\n\n확인 후 입금 부탁드립니다.`;
 
   let mode = 1; // 1: 트래픽 견적, 2: 쇼핑 유입플 슬롯 견적
   const priceByMode = { 1: "", 2: "1300" }; // 모드별 단가 입력값 별도 보관
@@ -311,7 +311,6 @@ input[type=number]{-moz-appearance:textfield}
     const T = num($("#trafficGoal").value);
 
     const baseAmt = T * tp;
-    const dep     = Math.ceil(baseAmt*(100+vat)/100);
 
     // 환불 합계
     let refundTotal = 0;
@@ -321,30 +320,16 @@ input[type=number]{-moz-appearance:textfield}
       if(days > 0) refundTotal += num(b.querySelector(".r-qty").value) * rp * days;
     });
 
-    // 캠페인/목표/단가 라인
-    const countLine =
-      `• 캠페인 수: ${totalCamp}건\n` +
-      `• 전체 목표: ${fmt(T)}개\n\n` +
-      `• 단가: ${fmt(tp)}원`;
-
-    // 금액 라인
-    let amtLines;
-    if(refundTotal > 0){
-      const netAmt = baseAmt - refundTotal;
-      const netDep = Math.ceil(netAmt*(100+vat)/100);
-      amtLines =
-        `• 환불 금액: -${won(refundTotal)}\n` +
-        `• 금액: ${won(netAmt)} (VAT 별도)\n\n` +
-        `• 입금액: ${won(netDep)} (VAT 포함)`;
-    } else {
-      amtLines =
-        `• 금액: ${won(baseAmt)} (VAT 별도)\n\n` +
-        `• 입금액: ${won(dep)} (VAT 포함)`;
-    }
+    // 환불이 금액보다 크면 0원
+    const netAmt = Math.max(0, baseAmt - refundTotal);
+    // 환불 있을 때만 환불·최종 금액 줄 추가
+    const refundLines = refundTotal > 0 ? `• 환불 금액: -${won(refundTotal)}\n• 금액: ${won(netAmt)} (VAT 별도)\n` : "";
 
     $("#summary1").textContent =
-      `${countLine}\n${amtLines}\n\n` +
-      `주식회사 하이어애드\n666-045450-04-013\nIBK기업은행\n\n확인 후 입금 부탁드립니다.`;
+`• 캠페인 수: ${totalCamp}건
+• 전체 목표: ${fmt(T)}개 × ${fmt(tp)}원 = ${won(baseAmt)} (VAT 별도)
+${refundLines}
+${bankLines(Math.ceil(netAmt*(100+vat)/100))}`;
   }
 
   /* ══════════════════════════════
@@ -353,8 +338,6 @@ input[type=number]{-moz-appearance:textfield}
   function recalcSlot(){
     const price   = num($("#unitPrice").value) || 1300;
     const slots   = num($("#slotCount").value);
-    const dateVal = $("#slotDate").value;
-    const name    = $("#slotName").value.trim() || "비전";
     const days    = num($("#slotDays").value) || 10;
     const typing  = num($("#slotTyping").value) || 150;
 
@@ -362,29 +345,11 @@ input[type=number]{-moz-appearance:textfield}
     const vatIncluded = Math.ceil(amount * 110 / 100);
     const oneSlotPrice = price * days;
 
-    let dateLabel = "";
-    if(dateVal){
-      const d   = new Date(dateVal);
-      const dow = ["일","월","화","수","목","금","토"][d.getDay()];
-      dateLabel = `${d.getMonth()+1}/${d.getDate()}(${dow}) `;
-    }
-
     $("#summary1").textContent =
-`※ ${dateLabel}쇼핑 유입플 접수건(${name})
+`• 총 ${fmt(slots)}슬롯 × ${fmt(price)}원 = ${won(amount)} (VAT 별도)
+(${days}일·일 ${typing}타 기준 1슬롯 ${fmt(oneSlotPrice)}원)
 
-* 1슬롯(${days}일 기준, 일 ${typing}타) : ${fmt(oneSlotPrice)}원(vat별도)
-* 1슬롯 1일을 슬롯 1로 책정됩니다.
-
-- 총 ${fmt(slots)}슬롯 (${fmt(slots)}슬롯 x ${fmt(price)}원 = ${fmt(amount)}원)
-- vat별도: ${fmt(amount)}원
-- vat포함: ${fmt(vatIncluded)}원
-  ㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡㅡ
-- 은행명: 기업은행
-- 계좌번호: 666-045450-04-013
-- 예금주: 주식회사 하이어애드
-- 입금액: ${fmt(vatIncluded)}원
-
-확인 후 입금 부탁드립니다.`;
+${bankLines(vatIncluded)}`;
   }
 
   /* ══════════════════════════════
@@ -394,40 +359,47 @@ input[type=number]{-moz-appearance:textfield}
 
   ["campCount","trafficGoal","slotDate","slotCount","slotDays","slotTyping"].forEach(id => { $("#"+id).oninput = recalc; });
 
-  const slotPresets = { "비전": { days: 10, typing: 150 }, "포스": { days: 10, typing: 100 } };
-  $("#slotName").onchange = () => {
+  /* 슬롯 프리셋(이름·일 수·일 타수) — 브라우저 localStorage에 저장 */
+  const PRESET_KEY = "slotPresets";
+  let slotPresets;
+  try { slotPresets = JSON.parse(localStorage.getItem(PRESET_KEY)); } catch(e) {}
+  if(!slotPresets || !Object.keys(slotPresets).length)
+    slotPresets = { "비전": { days: 10, typing: 150, price: 1300 }, "포스": { days: 10, typing: 100, price: 1300 } };
+  const savePresets = () => localStorage.setItem(PRESET_KEY, JSON.stringify(slotPresets));
+  function renderPresets(sel){
+    $("#slotName").replaceChildren(...Object.keys(slotPresets).map(n => new Option(n, n)));
+    if(sel) $("#slotName").value = sel;
+  }
+  function applyPreset(){
     const p = slotPresets[$("#slotName").value];
-    if(p){ $("#slotDays").value = p.days; $("#slotTyping").value = p.typing; }
+    if(p){
+      $("#slotDays").value = p.days; $("#slotTyping").value = p.typing;
+      if(p.price){ priceByMode[2] = String(p.price); if(mode === 2) $("#unitPrice").value = p.price; }
+    }
     recalc();
+  }
+  $("#slotName").onchange = applyPreset;
+  $("#savePreset").onclick = () => {
+    const name = (prompt("프리셋 이름 (같은 이름이면 덮어씀)", $("#slotName").value) || "").trim();
+    if(!name) return;
+    slotPresets[name] = { days: num($("#slotDays").value) || 10, typing: num($("#slotTyping").value) || 150, price: num($("#unitPrice").value) || 1300 };
+    savePresets(); renderPresets(name); applyPreset();
   };
+  $("#delPreset").onclick = () => {
+    const name = $("#slotName").value;
+    if(Object.keys(slotPresets).length <= 1){ alert("프리셋은 1개 이상 있어야 해요"); return; }
+    if(!confirm(`'${name}' 프리셋을 삭제할까요?`)) return;
+    delete slotPresets[name];
+    savePresets(); renderPresets(); applyPreset();
+  };
+  renderPresets(); applyPreset();
 
   $("#modeBtn1").onclick = () => switchMode(1);
   $("#modeBtn2").onclick = () => switchMode(2);
 
-  $("#resetAll").onclick = () => {
-    if(mode === 1){
-      $("#campCount").value = "";
-      $("#trafficGoal").value = "";
-    } else {
-      $("#slotDate").value = "";
-      $("#slotCount").value = "";
-      $("#slotName").value = "비전";
-      $("#slotDays").value = "";
-      $("#slotTyping").value = "";
-    }
-    recalc();
-  };
-
   $("#addRefundBlock").onclick = () => {
     const row = makeRefundRow();
     $("#refundBlocks").appendChild(row);
-    recalcRefund();
-  };
-
-  $("#resetRefund").onclick = () => {
-    $("#refundBlocks").innerHTML = "";
-    refundSeq = 0;
-    $("#refundBlocks").appendChild(makeRefundRow());
     recalcRefund();
   };
 
