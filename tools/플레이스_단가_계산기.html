@@ -338,6 +338,7 @@ ${bankLines(Math.ceil(netAmt*(100+vat)/100))}`;
   function recalcSlot(){
     const price   = num($("#unitPrice").value) || 1300;
     const slots   = num($("#slotCount").value);
+    const dateVal = $("#slotDate").value; // "YYYY-MM-DD"
     const days    = num($("#slotDays").value) || 10;
     const typing  = num($("#slotTyping").value) || 150;
 
@@ -345,8 +346,10 @@ ${bankLines(Math.ceil(netAmt*(100+vat)/100))}`;
     const vatIncluded = Math.ceil(amount * 110 / 100);
     const oneSlotPrice = price * days;
 
+    // 접수 날짜 넣으면 첫 줄 'M/D 정산안내'
+    const head = dateVal ? `${+dateVal.slice(5,7)}/${+dateVal.slice(8,10)} 정산안내\n\n` : "";
     $("#summary1").textContent =
-`• 총 ${fmt(slots)}슬롯 × ${fmt(price)}원 = ${won(amount)} (VAT 별도)
+`${head}• 총 ${fmt(slots)}슬롯 × ${fmt(price)}원 = ${won(amount)} (VAT 별도)
 (${days}일·일 ${typing}타 기준 1슬롯 ${fmt(oneSlotPrice)}원)
 
 ${bankLines(vatIncluded)}`;
