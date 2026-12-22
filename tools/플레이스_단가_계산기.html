@@ -94,8 +94,8 @@ input[type=number]{-moz-appearance:textfield}
   </div>
   <div class="row" id="fieldsRow">
     <div class="col field" id="slotNameField" style="display:none"><label style="display:flex;align-items:center;gap:4px">슬롯명<span style="flex:1"></span><button class="btn btn-ghost" id="savePreset" title="프리셋 저장" aria-label="프리셋 저장" style="width:18px;height:16px;padding:0;justify-content:center;line-height:1;border-radius:5px;border-width:1px;margin:-3px 0"><svg width="8" height="8" viewBox="0 0 8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 1v6M1 4h6"/></svg></button><button class="btn btn-ghost" id="delPreset" title="프리셋 삭제" aria-label="프리셋 삭제" style="color:var(--error);border-color:#fecaca;width:18px;height:16px;padding:0;justify-content:center;line-height:1;border-radius:5px;border-width:1px;margin:-3px 0"><svg width="8" height="8" viewBox="0 0 8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg></button></label><select id="slotName"></select></div>
-    <div class="col field" id="slotDaysField" style="display:none"><label>일 수</label><input type="number" id="slotDays" placeholder="10"/></div>
-    <div class="col field" id="slotTypingField" style="display:none"><label>일 타수</label><input type="number" id="slotTyping" placeholder="150"/></div>
+    <div class="col field" id="slotDaysField" style="display:none"><label>일 수</label><input type="number" id="slotDays" placeholder="0"/></div>
+    <div class="col field" id="slotTypingField" style="display:none"><label>일 타수</label><input type="number" id="slotTyping" placeholder="0"/></div>
     <div id="fieldsDivider" style="display:none"></div>
     <div class="col field"><label id="priceLabel">트래픽 단가 (원)</label><input id="unitPrice" type="number" placeholder="0"/></div>
     <div class="col field" id="campField"><label>캠페인 수</label><input type="number" id="campCount" placeholder="1" min="1"/></div>
@@ -156,7 +156,7 @@ input[type=number]{-moz-appearance:textfield}
     `• 은행: IBK기업은행\n• 계좌: 666-045450-04-013\n• 예금주: 주식회사 하이어애드\n• 입금액: ${won(dep)} (VAT 포함)\n\n확인 후 입금 부탁드립니다.`;
 
   let mode = 1; // 1: 트래픽 견적, 2: 쇼핑 유입플 슬롯 견적
-  const priceByMode = { 1: "", 2: "1300" }; // 모드별 단가 입력값 별도 보관
+  const priceByMode = { 1: "", 2: "" }; // 모드별 단가 입력값 별도 보관
 
   function switchMode(m){
     priceByMode[mode] = $("#unitPrice").value; // 현재 모드 값 저장
@@ -336,10 +336,10 @@ ${bankLines(Math.ceil(netAmt*(100+vat)/100))}`;
      안내 문구 재계산 — 쇼핑 유입플 슬롯
   ══════════════════════════════ */
   function recalcSlot(){
-    const price   = num($("#unitPrice").value) || 1300;
+    const price   = num($("#unitPrice").value);
     const slots   = num($("#slotCount").value);
     const dateVal = $("#slotDate").value; // "YYYY-MM-DD"
-    const days    = num($("#slotDays").value) || 10;
+    const days    = num($("#slotDays").value);
 
     const amount = slots * days * price;
     const vatIncluded = Math.ceil(amount * 110 / 100);
@@ -364,7 +364,7 @@ ${bankLines(vatIncluded)}`;
   let slotPresets;
   try { slotPresets = JSON.parse(localStorage.getItem(PRESET_KEY)); } catch(e) {}
   if(!slotPresets || !Object.keys(slotPresets).length)
-    slotPresets = { "비전": { days: 10, typing: 150, price: 1300 }, "포스": { days: 10, typing: 100, price: 1300 } };
+    slotPresets = { "슬롯": { days: 0, typing: 0, price: 0 } };
   const savePresets = () => localStorage.setItem(PRESET_KEY, JSON.stringify(slotPresets));
   function renderPresets(sel){
     $("#slotName").replaceChildren(...Object.keys(slotPresets).map(n => new Option(n, n)));
@@ -373,17 +373,18 @@ ${bankLines(vatIncluded)}`;
   function applyPreset(){
     const p = slotPresets[$("#slotName").value];
     if(p){
-      $("#slotDays").value = p.days; $("#slotTyping").value = p.typing;
-      if(p.price){ priceByMode[2] = String(p.price); if(mode === 2) $("#unitPrice").value = p.price; }
+      // 0은 빈칸으로 둬 placeholder 0으로 표시(값 0에 이어 쳐서 10이 되는 실수 방지)
+      $("#slotDays").value = p.days || ""; $("#slotTyping").value = p.typing || "";
+      priceByMode[2] = String(p.price || ""); if(mode === 2) $("#unitPrice").value = priceByMode[2];
     }
     recalc();
   }
   $("#slotName").onchange = applyPreset;
-  // 값 수정이 끝나면(포커스 이동·Enter) 선택된 프리셋에 바로 저장. 빈칸·0은 저장 안 함
+  // 값 수정이 끝나면(포커스 이동·Enter) 선택된 프리셋에 바로 저장. 빈칸 = 0
   Object.entries({ slotDays: "days", slotTyping: "typing", unitPrice: "price" }).forEach(([id, key]) => {
     $("#"+id).onchange = () => {
       const v = num($("#"+id).value);
-      if(mode !== 2 || v <= 0) return; // unitPrice는 트래픽 모드와 공용
+      if(mode !== 2 || v < 0) return; // unitPrice는 트래픽 모드와 공용
       slotPresets[$("#slotName").value][key] = v;
       savePresets();
     };
@@ -391,7 +392,7 @@ ${bankLines(vatIncluded)}`;
   $("#savePreset").onclick = () => {
     const name = (prompt("프리셋 이름 (같은 이름이면 덮어씀)", $("#slotName").value) || "").trim();
     if(!name) return;
-    slotPresets[name] = { days: num($("#slotDays").value) || 10, typing: num($("#slotTyping").value) || 150, price: num($("#unitPrice").value) || 1300 };
+    slotPresets[name] = { days: num($("#slotDays").value), typing: num($("#slotTyping").value), price: num($("#unitPrice").value) };
     savePresets(); renderPresets(name); applyPreset();
   };
   $("#delPreset").onclick = () => {
