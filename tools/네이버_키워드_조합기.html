@@ -9,7 +9,7 @@
   input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
   input[type=number] { -moz-appearance:textfield; appearance:textfield; }
         :root {
-            --primary: #4e73df; --success: #1cc88a; --danger: #e74a3b;
+            --primary: #4e73df; --danger: #e74a3b;
             --gray-100: #f8f9fc; --gray-200: #eaecf4; --gray-800: #5a5c69;
         }
         body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: var(--gray-800); }
@@ -245,11 +245,13 @@ function generate() {
         <tr id="row_${i}">
             <td class="col-check"><input type="checkbox" class="kw-check" data-idx="${i}" onclick="handleCheck(event, this)"></td>
             <td class="col-num">${i+1}</td>
-            <td class="col-text">${kw}</td>
+            <td class="col-text">${esc(kw)}</td>
         </tr>`).join('');
     document.getElementById('gen-count').innerText = `✨ ${generatedKeywords.length}개의 키워드가 생성되었습니다!`;
     document.getElementById('all-check').checked = false;
 }
+
+function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 // 7. 결과 제어 (체크박스, Shift 선택, 복사)
 function handleCheck(e, cb) {
@@ -303,12 +305,7 @@ document.addEventListener('keydown', function(e) {
 // 초기화: 캠페인 UI 생성 및 1번 캠페인 로드 요청
 window.onload = () => {
     createSlots();
-    document.getElementById('slot_btn_1').classList.add('active');
-    if (window.parent && window.parent.loadSeoData) {
-        window.parent.loadSeoData(1).then(({slotData, slotNames}) => {
-            applyServerData(1, slotData, slotNames);
-        });
-    }
+    switchSlot(1);
 };
 </script>
 <script src="../date-short.js"></script>

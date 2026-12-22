@@ -356,8 +356,11 @@ const SERVER = 'https://tools-bizfit-cleanup-938928195180.asia-northeast3.run.ap
 
 let entries = [];
 
+// 비밀번호는 DB에 안 남김 — 이 탭에서만 기억(sessionStorage, 아이디별)
+const PW_KEY = 'bizfit_cleanup_pw';
 function save() {
-  if (window.fbSave) window.fbSave(entries);
+  sessionStorage.setItem(PW_KEY, JSON.stringify(Object.fromEntries(entries.filter(e => e.pw).map(e => [e.id, e.pw]))));
+  if (window.fbSave) window.fbSave(entries.map(({ pw, ...e }) => e));
 }
 
 // ── 삭제 ──
@@ -443,7 +446,7 @@ function renderList() {
 }
 
 function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 // NDJSON 스트림(줄마다 JSON 한 개)을 읽으며 {type:"log"}는 onLog로 즉시 흘려보내고,
@@ -508,7 +511,7 @@ async function startProcess() {
   const bizfitRows = selected.filter(e => e.do_bizfit);
   const groups = new Map(); // "id pw" -> {id, pw, mids:Set}
   bizfitRows.forEach(e => {
-    if (!e.id || !e.pw) { e._bizfitOk = false; e._bizfitMsg = 'ID/PW 없음'; return; }
+    if (!e.id || !e.pw) { e._bizfitOk = false; e._bizfitMsg = 'ID/PW 없음 — 엑셀을 다시 등록해 주세요'; return; }
     const key = e.id + ' ' + e.pw;
     if (!groups.has(key)) groups.set(key, { id: e.id, pw: e.pw, mids: new Set() });
     groups.get(key).mids.add(e.mid);
@@ -598,7 +601,7 @@ function handleExcelFile(file) {
       const midCol      = hasHdr ? Math.max(hdr.findIndex(h => /mid/i.test(h)), 0) : 3;
       const bizfitCol   = hasHdr ? hdr.findIndex(h => /비즈핏/i.test(h)) : 4;
       const start       = hasHdr ? 1 : 0;
-      let added = 0, skipped = 0;
+      let added = 0, skipped = 0, refilled = 0;
 
       for (let r = start; r < rows.length; r++) {
         const row       = rows[r];
@@ -608,14 +611,15 @@ function handleExcelFile(file) {
         const mid       = String(row[midCol] || '').trim();
         const do_bizfit = bizfitCol >= 0 && String(row[bizfitCol] || '').trim().toUpperCase() === 'O';
         if (!mid || !do_bizfit || !id || !pw) { skipped++; continue; }
-        if (entries.some(e => e.id === id && e.pw === pw && e.mid === mid)) { skipped++; continue; }
+        const same = entries.find(e => e.id === id && e.mid === mid);
+        if (same) { if (same.pw === pw) skipped++; else { same.pw = pw; refilled++; } continue; }
         entries.push({ agency, id, pw, mid, do_bizfit, status:'ready', result:'' });
         added++;
       }
 
       save(); renderList();
       document.getElementById('excel-file-input').value = '';
-      if (added > 0) addLog(`📊 엑셀 가져오기: ${added}개 추가${skipped?', '+skipped+'개 건너뜀':''}`, 'info');
+      if (added + refilled > 0) addLog(`📊 엑셀 가져오기: ${added}개 추가${refilled?', 비밀번호 '+refilled+'개 갱신':''}${skipped?', '+skipped+'개 건너뜀':''}`, 'info');
       else           addLog('⚠️ 추가된 항목 없음 — MID/작업선택이 비어있거나(비즈핏 선택 시 ID/PW 필수) 중복됨', 'warn');
     } catch(err) {
       addLog(`❌ 엑셀 읽기 실패: ${err.message}`, 'fail');
@@ -688,16 +692,21 @@ renderList();
 
   const dataRef = ref(db, `users/${userId}/bizfit_cleanup`);
 
+  window.fbSave = (data) => set(dataRef, data).catch(e => console.error('Firebase 저장 실패:', e));
+
   onValue(dataRef, (snap) => {
     const data = snap.val();
     if (Array.isArray(data) && data.length > 0) {
-      entries = data.map(e => ({ ...e, status: 'ready', result: '', checked: e.checked ?? false }));
+      const pws = JSON.parse(sessionStorage.getItem(PW_KEY) || '{}');
+      const hadPw = data.some(e => e.pw);
+      entries = data.map(e => ({ ...e, pw: e.pw || pws[e.id] || '', status: 'ready', result: '', checked: e.checked ?? false }));
+      if (hadPw) save(); // DB에 남아 있는 비밀번호를 지움
       renderList();
+      if (entries.some(e => !e.pw)) addLog('⚠️ 비밀번호는 저장하지 않습니다 — 실행 전 엑셀을 다시 등록해 주세요.', 'warn');
       addLog(`📂 목록 불러옴 (${entries.length}개)`, 'info');
     }
   }, { onlyOnce: true });
 
-  window.fbSave = (data) => set(dataRef, data).catch(e => console.error('Firebase 저장 실패:', e));
 </script>
 
 <script src="../date-short.js"></script>

@@ -25,22 +25,12 @@
   .btn:disabled { background: #a0aec0 !important; cursor: not-allowed; }
   .btn-blue    { background: #0277bd; color: #fff; }
   .btn-blue:hover    { background: #01579b; }
-  .btn-green   { background: #2e7d32; color: #fff; }
-  .btn-green:hover   { background: #1b5e20; }
-  .btn-orange  { background: #e65100; color: #fff; }
-  .btn-orange:hover  { background: #bf360c; }
   .btn-danger  { background: #fff1f0; color: #e53e3e; border: 1.5px solid #fed7d7; padding: 4px 10px; font-size: 12px; border-radius: 6px; }
   .btn-danger:hover  { background: #ffe0de; }
   .btn-sm { padding: 4px 10px; font-size: 12px; }
   .btn-full { width: 100%; padding: 11px; font-size: 13px; font-weight: 800; border-radius: 8px; }
 
   .divider { border: none; border-top: 1px solid #e8eaf0; margin: 14px 0; }
-
-  /* 공통 룰 박스 */
-  .rule-box { background: #f8f9fb; border: 1px solid #e8eaf0; border-radius: 8px; padding: 12px; }
-  .rule-row { display: grid; grid-template-columns: 1fr 24px 1fr; gap: 6px; align-items: center; margin-bottom: 8px; }
-  .rule-arrow { text-align: center; color: #a0aec0; font-size: 14px; padding-bottom: 10px; }
-  .rule-row input { margin-bottom: 0; }
 
   /* MID 테이블 */
   .mid-table-wrap { overflow-x: auto; }
@@ -101,11 +91,6 @@
   .progress-wrap { background: #e2e8f0; border-radius: 100px; height: 4px; overflow: hidden; display: none; }
   .progress-bar  { height: 100%; background: linear-gradient(90deg, #0277bd, #2e7d32); border-radius: 100px; width: 0%; transition: width 0.3s; }
 
-  .tab-row { display: flex; gap: 6px; margin-bottom: 12px; }
-  .tab-btn { flex: 1; padding: 7px; border: 1.5px solid #e2e8f0; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; background: #fff; color: #718096; transition: all 0.15s; text-align: center; }
-  .tab-btn.active.blue   { background: #e3f2fd; border-color: #0277bd; color: #0277bd; }
-  .tab-btn.active.green  { background: #e8f5e9; border-color: #2e7d32; color: #2e7d32; }
-  .tab-btn.active.orange { background: #fff3e0; border-color: #e65100; color: #e65100; }
 
   /* 엑셀 업로드 드롭존 */
   .excel-upload-area {
@@ -446,7 +431,7 @@ function addLog(msg, type='') {
   area.scrollTop = area.scrollHeight;
 }
 
-function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 // ── 엑셀 등록 ──
 (function setupExcelDrop() {

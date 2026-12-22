@@ -149,7 +149,7 @@
   <span class="page-header-icon">🚚</span>
   <div>
     <h1>BizFit 물동량 자동화</h1>
-    <p id="header-user">물동량 데이터 수집 · 구글 시트 업로드 · GAS 실행</p>
+    <p>물동량 데이터 수집 · 구글 시트 업로드 · GAS 실행</p>
   </div>
 </div>
 
@@ -250,7 +250,7 @@ function setStatus(text, state='') {
 }
 
 function esc(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 function logType(msg) {

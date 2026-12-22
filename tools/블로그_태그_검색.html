@@ -195,18 +195,18 @@
                     if (item.tags && item.tags !== "태그 없음") {
                         const tagArray = item.tags.split(/[, ]+/).filter(t => t.trim());
                         tagHtml = `<div class="tag-wrapper">` + 
-                                  tagArray.map(t => `<span class="tag-item">#${t.replace(/^#/, '')}</span>`).join('') + 
+                                  tagArray.map(t => `<span class="tag-item">#${esc(t.replace(/^#/, ''))}</span>`).join('') + 
                                   `</div>`;
                     }
 
                     // 요청하신 순서 반영: 블로그명 -> URL -> 태그
                     card.innerHTML = `
                         <div class="card-top">
-                            <span class="rank-badge">${item.rank}위</span>
-                            <span class="blog-name">${item.blogName}</span>
+                            <span class="rank-badge">${esc(item.rank)}위</span>
+                            <span class="blog-name">${esc(item.blogName)}</span>
                         </div>
                         <div class="url-section">
-                            <a href="${item.url}" target="_blank" class="blog-link">${item.url}</a>
+                            <a href="${/^https?:/.test(item.url) ? esc(item.url) : '#'}" target="_blank" class="blog-link">${esc(item.url)}</a>
                         </div>
                         ${tagHtml}
                     `;
@@ -223,6 +223,8 @@
             loader.style.display = "none";
         }
     }
+
+  function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
   // ── 한글 IME 유지 — 탭/앱 전환 후 복귀 시 검색창 IME 상태 복원 ──
   (function() {

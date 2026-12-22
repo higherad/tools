@@ -248,7 +248,7 @@
             }
             const rating = row.querySelector('.r-rating').innerText;
             const review = row.querySelector('.r-review').innerText.replace('건의 선물후기', '').trim();
-            const price = row.querySelector('.r-price').innerText.replace('원', '').trim();
+            const price = row.querySelector('.r-price')?.innerText.replace('원', '').trim() || '-';
             const cnt = row.querySelector('.r-count').innerText.replace('💛', '').trim();
             text += `${idx}\t${store}\t${subtitle}\t${name}\t${rating}\t${review}\t${price}\t${cnt}\n`;
         });
@@ -264,7 +264,7 @@
         return '★'.repeat(full) + '☆'.repeat(4 - full);
     }
 
-    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 </script>
 
 <script src="../date-short.js"></script>

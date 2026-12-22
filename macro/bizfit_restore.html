@@ -326,7 +326,7 @@ const btnBulk = document.getElementById('btn-bulk');
 const selBar  = document.getElementById('selected-bar');
 
 function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 function fmtCash(v) {
@@ -463,18 +463,21 @@ function updateBulkBtn(cnt = document.querySelectorAll('.row-chk:checked').lengt
 
 let bulkSelected = [];
 
+// 캐시 금액·폼 조회해 item에 채움 — 서버가 실패로 답하면 false
+async function fetchForm(item) {
+  const params = new URLSearchParams({ pcode: item.pcode, uid_b64: item.uid_b64, adrole: item.adrole });
+  const res  = await fetch(`${SERVER}/form?${params}`, { headers: await window.toolsAuthHeaders(), signal: AbortSignal.timeout(15000) });
+  const json = await res.json();
+  if (!json.success) return false;
+  item.form_data   = json.form_data;
+  item.cash_sales  = json.cash_sales;
+  item.cash_branch = json.cash_branch;
+  return true;
+}
+
 async function fetchFormIfNeeded(item) {
   if (item.form_data && Object.keys(item.form_data).length > 0) return;
-  try {
-    const params = new URLSearchParams({ pcode: item.pcode, uid_b64: item.uid_b64, adrole: item.adrole });
-    const res  = await fetch(`${SERVER}/form?${params}`, { headers: await window.toolsAuthHeaders(), signal: AbortSignal.timeout(15000) });
-    const json = await res.json();
-    if (json.success) {
-      item.form_data   = json.form_data;
-      item.cash_sales  = json.cash_sales;
-      item.cash_branch = json.cash_branch;
-    }
-  } catch { /* 조회 실패 시 공란으로 표시 */ }
+  try { await fetchForm(item); } catch { /* 조회 실패 시 공란으로 표시 */ }
 }
 
 function renderBulkTable(items) {
@@ -556,30 +559,11 @@ async function openModal(idx) {
   document.getElementById('modal-cash-branch').textContent  = '조회 중...';
   document.getElementById('modal-overlay').classList.add('open');
 
-  try {
-    const params = new URLSearchParams({ pcode: item.pcode, uid_b64: item.uid_b64, adrole: item.adrole });
-    const res  = await fetch(`${SERVER}/form?${params}`, { headers: await window.toolsAuthHeaders(), signal: AbortSignal.timeout(15000) });
-    const json = await res.json();
-    if (json.success) {
-      item.form_data   = json.form_data;
-      item.cash_sales  = json.cash_sales;
-      item.cash_branch = json.cash_branch;
-      if (modalItem === item) {
-        document.getElementById('modal-cash-sales').textContent  = fmtCash(json.cash_sales);
-        document.getElementById('modal-cash-branch').textContent = fmtCash(json.cash_branch);
-      }
-    } else {
-      if (modalItem === item) {
-        document.getElementById('modal-cash-sales').textContent  = '조회 실패';
-        document.getElementById('modal-cash-branch').textContent = '조회 실패';
-      }
-    }
-  } catch {
-    if (modalItem === item) {
-      document.getElementById('modal-cash-sales').textContent  = '조회 실패';
-      document.getElementById('modal-cash-branch').textContent = '조회 실패';
-    }
-  }
+  let ok = false;
+  try { ok = await fetchForm(item); } catch { /* 아래에서 조회 실패 표시 */ }
+  if (modalItem !== item) return;
+  document.getElementById('modal-cash-sales').textContent  = ok ? fmtCash(item.cash_sales)  : '조회 실패';
+  document.getElementById('modal-cash-branch').textContent = ok ? fmtCash(item.cash_branch) : '조회 실패';
 }
 
 function closeModal() {

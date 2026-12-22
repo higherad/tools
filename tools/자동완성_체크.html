@@ -17,7 +17,6 @@
             --signal-dim: rgba(13,148,136,.10);
             --silence: #d9483c;
             --accent: #f97316;
-            --accent-dim: rgba(249,115,22,.18);
             --font-ui: 'Pretendard', -apple-system, sans-serif;
             --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
         }
@@ -287,27 +286,33 @@
 
         const script = document.createElement('script');
         script.src = `https://ac.search.naver.com/nx/ac?q=${encodeURIComponent(query)}&con=0&ans=2&ans_con=3&forced_shape=blank&r_format=json&r_enc=UTF-8&st=100&r_lt=100&_callback=handleBatchResponse`;
+        script.onerror = () => addResult(null); // 못 불러오면 실패로 적고 다음 키워드로
         document.body.appendChild(script);
         document.body.removeChild(script);
     }
 
-    function handleBatchResponse(data) {
-        const items = data.items[0] || [];
+    function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    function handleBatchResponse(data) { addResult(data?.items?.[0] || []); }
+
+    // items = 자동완성 목록, null = 조회 실패
+    function addResult(result) {
+        const items = result || [];
         const query = keywords[currentIndex];
         const tbody = document.getElementById('resultBody');
 
         const hasRelated = items.length > 0;
         const count = items.length;
         const tagsHTML = items.length
-            ? items.map(i => `<span class="tag">${i[0]}</span>`).join('')
+            ? items.map(i => `<span class="tag">${esc(i[0])}</span>`).join('')
             : '<span style="color:var(--muted-2); font-size:12px;">-</span>';
 
         const row = `
             <tr>
                 <td>${currentIndex + 1}</td>
-                <td class="kw-cell">${query}</td>
-                <td class="${hasRelated ? 'status-yes' : 'status-no'}"><span class="status-mark">${hasRelated ? 'O' : 'X'}</span></td>
-                <td><span class="tag-count">${count}개</span></td>
+                <td class="kw-cell">${esc(query)}</td>
+                <td class="${hasRelated ? 'status-yes' : 'status-no'}"><span class="status-mark">${result ? (hasRelated ? 'O' : 'X') : '실패'}</span></td>
+                <td><span class="tag-count">${result ? count + '개' : '-'}</span></td>
                 <td class="col-tags"><div class="tag-wrap">${tagsHTML}</div></td>
             </tr>
         `;

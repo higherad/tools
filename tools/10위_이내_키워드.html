@@ -25,7 +25,6 @@
             --text-sub: #555550;
             --success-bg: #f0faf4;
             --success-text: #1a7a40;
-            --success-border: #b8e8cc;
             --tag-bg: #f0f0ec;
             --radius: 10px;
             --radius-sm: 6px;
@@ -216,10 +215,8 @@
             font-size: 13px;
         }
 
-        .view-text { font-size: 13px; color: var(--text-muted); }
 
         /* Merge cards */
-        .merge-section { margin-top: 12px; }
         .merge-cards { display: flex; flex-direction: column; gap: 8px; }
 
         .merge-card {
@@ -443,7 +440,7 @@ function esc(str) {
     return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function escQ(str) {
-    return str.replace(/'/g, "\\'");
+    return esc(str.replace(/\\/g, '\\\\').replace(/'/g, "\\'"));   // onclick 속성 안의 문자열
 }
 </script>
 

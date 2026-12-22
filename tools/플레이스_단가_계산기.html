@@ -8,7 +8,7 @@
 <style>
 :root{
   --bg:#f1f3f8;--card:#fff;--text:#111827;--muted:#6b7280;
-  --accent:#2563eb;--accent-l:#eff4ff;--ok:#0d9488;--ok-l:#f0fdfa;
+  --accent:#2563eb;--ok:#0d9488;
   --error:#dc2626;--error-l:#fef2f2;--line:#e5e7eb;--line2:#f8fafc;
   --shadow:0 2px 8px rgba(0,0,0,.07);
 }
@@ -136,7 +136,7 @@ input[type=number]{-moz-appearance:textfield}
           <span style="font-size:13px;font-weight:700;color:var(--error)">환불 금액 합계</span>
           <span id="ref_total_amt" style="font-size:22px;font-weight:900;color:var(--error)">0원</span>
         </div>
-        <div id="ref_total_detail" style="font-size:11px;color:var(--error);opacity:.7;text-align:right"></div>
+        <div style="font-size:11px;color:var(--error);opacity:.7;text-align:right"></div>
       </div>
     </div>
   </div>
@@ -269,6 +269,16 @@ input[type=number]{-moz-appearance:textfield}
       `<span class="r-detail">(${fmt(qty)}개 × ${fmt(tp)}원 × ${days}일)</span>`;
   }
 
+  /* 환불 줄 금액 합계(잔여 일수가 있는 줄만) */
+  function refundSum(){
+    let sum = 0;
+    $$("#refundBlocks .refund-row").forEach(b => {
+      const days = calcRefundDays(b.querySelector(".r-stop").value, b.querySelector(".r-end").value);
+      if(days > 0) sum += num(b.querySelector(".r-qty").value) * num(b.querySelector(".r-price").value) * days;
+    });
+    return sum;
+  }
+
   /* 환불 합계 재계산 */
   function recalcRefund(){
     const rows = $$("#refundBlocks .refund-row");
@@ -283,17 +293,9 @@ input[type=number]{-moz-appearance:textfield}
 
     empty.style.display = "none";
 
-    let sum = 0;
-
-    rows.forEach(b => {
-      const tp   = num(b.querySelector(".r-price").value);
-      const days = calcRefundDays(b.querySelector(".r-stop").value, b.querySelector(".r-end").value);
-      if(days > 0) sum += num(b.querySelector(".r-qty").value) * tp * days;
-    });
-
+    const sum = refundSum();
     totalBox.style.display = "flex";
     $("#ref_total_amt").textContent = sum > 0 ? `-${won(sum)}` : "0원";
-    $("#ref_total_detail").textContent = "";
 
     recalc();
   }
@@ -313,12 +315,7 @@ input[type=number]{-moz-appearance:textfield}
     const baseAmt = T * tp;
 
     // 환불 합계
-    let refundTotal = 0;
-    $$("#refundBlocks .refund-row").forEach(b => {
-      const rp   = num(b.querySelector(".r-price").value);
-      const days = calcRefundDays(b.querySelector(".r-stop").value, b.querySelector(".r-end").value);
-      if(days > 0) refundTotal += num(b.querySelector(".r-qty").value) * rp * days;
-    });
+    const refundTotal = refundSum();
 
     // 환불이 금액보다 크면 0원
     const netAmt = Math.max(0, baseAmt - refundTotal);

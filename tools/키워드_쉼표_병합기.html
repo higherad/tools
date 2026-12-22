@@ -446,7 +446,7 @@
             <span>포함 개수:</span>
             <input type="number" class="group-size" min="0" value="${size}" data-idx="${i}" />
           </div>
-          <textarea class="result-area merge" readonly>${block}</textarea>
+          <textarea class="result-area merge" readonly>${esc(block)}</textarea>
         </div>`;
       offset += size;
     }
@@ -466,6 +466,8 @@
       });
     });
   }
+
+  function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
   function convert() {
     globalKeywords = parseKeywords(keywordsEl.value);
@@ -498,7 +500,7 @@
         <div class="group-info-row">
           <span>키워드 ${keywords.length}개</span>
         </div>
-        <textarea class="result-area split" style="height:${height}px" readonly>${resultText}</textarea>
+        <textarea class="result-area split" style="height:${height}px" readonly>${esc(resultText)}</textarea>
       </div>`;
 
     splitInfo.textContent = `총 ${keywords.length}개 키워드`;
