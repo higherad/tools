@@ -379,6 +379,15 @@ ${bankLines(vatIncluded)}`;
     recalc();
   }
   $("#slotName").onchange = applyPreset;
+  // 값 수정이 끝나면(포커스 이동·Enter) 선택된 프리셋에 바로 저장. 빈칸·0은 저장 안 함
+  Object.entries({ slotDays: "days", slotTyping: "typing", unitPrice: "price" }).forEach(([id, key]) => {
+    $("#"+id).onchange = () => {
+      const v = num($("#"+id).value);
+      if(mode !== 2 || v <= 0) return; // unitPrice는 트래픽 모드와 공용
+      slotPresets[$("#slotName").value][key] = v;
+      savePresets();
+    };
+  });
   $("#savePreset").onclick = () => {
     const name = (prompt("프리셋 이름 (같은 이름이면 덮어씀)", $("#slotName").value) || "").trim();
     if(!name) return;
