@@ -517,9 +517,11 @@
           draggedTab = null;
           tabs = [...tabBar.querySelectorAll('.tab')].map(el => tabs.find(t => t.tab === el));
           updateTabOverflow();
+          saveTabs();
         };
         const frame = document.createElement('iframe');
         frame.title = item.name;
+        frame.loading = 'lazy'; // 새로고침으로 되살린 탭은 눌렀을 때 불러옴
         frame.src = withVer(item.file);
         tabBar.appendChild(tab);
         iframeContainer.appendChild(frame);
@@ -533,7 +535,18 @@
       tabBar.style.display = tabs.length ? 'flex' : 'none';
       updateTabOverflow();
       cur?.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      saveTabs();
     }
+    // 새로고침해도 보던 탭 유지 — sessionStorage라 새 창은 메인부터
+    function saveTabs() {
+      sessionStorage.setItem('tabs', JSON.stringify({ files: tabs.map(t => t.file), cur: tabs.find(t => t.tab.classList.contains('active'))?.file }));
+    }
+    const savedTabs = JSON.parse(sessionStorage.getItem('tabs') || '{}');
+    if (savedTabs.cur) welcome.style.display = 'none'; // 메인이 잠깐 보이지 않게
+    listsReady.then(() => {
+      (savedTabs.files || []).forEach(f => { const it = allItems().find(x => x.file === f); if (it) openTab(it); });
+      if (savedTabs.files) activateTab(savedTabs.cur);
+    });
     function activateTab(file) { showOnly(tabs.find(t => t.file === file)); }
     function closeTab(file) {
       const t = tabs.find(x => x.file === file), wasActive = t.tab.classList.contains('active');
@@ -837,6 +850,7 @@
     window.handleLogout = () => {
       if(confirm("로그아웃 하시겠습니까?")) {
         localStorage.removeItem('ha_user');
+        sessionStorage.removeItem('tabs');
         signOut(firebaseAuth).catch(() => {});
         location.replace("login.html");
       }
