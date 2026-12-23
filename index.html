@@ -513,7 +513,10 @@
     }
 
     /* ── 연차 캘린더 (노션 게시 페이지) — 노션 자체 좌우 여백·제목을 바깥으로 밀어 잘라냄 ── */
-    .leave-frame { position: relative; height: 720px; overflow: hidden; }
+    /* 높이 = 머리글 73 + 6주 × 124 → 어느 달이든 한 달이 다 들어감 */
+    .leave-frame { position: relative; height: 817px; overflow: hidden; }
+    /* 투명 덮개: 노션 안쪽 무한 스크롤을 막음. 오른쪽 위 달 이동 버튼 자리만 뚫음 */
+    .leave-frame::after { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, calc(100% - 110px) 0, calc(100% - 110px) 44px, 100% 44px, 100% 100%, 0 100%); }
     #iframeContainer .leave-frame iframe { display: block; top: -215px; left: -92px; width: calc(100% + 184px); height: calc(100% + 215px); border: 0; }
 
     .page-footer {
