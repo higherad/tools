@@ -444,10 +444,12 @@
     .main-cols > .greet { grid-column: 1; grid-row: 1; margin-bottom: 0; }
     .main-cols > .quick-links { grid-column: 1; grid-row: 2; margin-top: 0; }
     .main-cols > .notice-board { grid-column: 2; grid-row: 2; }
+    .main-cols > .leave-board { grid-column: 1 / -1; grid-row: 3; margin-top: 10px; height: auto; }
     @media (max-width: 1300px) {
       .main-cols { grid-template-columns: minmax(0,620px); justify-items: center; }
       /* 세로로 쌓이면 "퀵링크와 같은 높이"라는 기준 자체가 없어지므로 고정 높이로 되돌림 */
       .main-cols > .notice-board { grid-column: 1; grid-row: 3; height: auto; }
+      .main-cols > .leave-board { grid-row: 4; }
       .nb-list { max-height: 320px; }
     }
 
@@ -509,6 +511,10 @@
       .nb-title-text { font-size: 12.5px; }
       .nb-src { font-size: 9.5px; padding: 2px 6px; }
     }
+
+    /* ── 연차 캘린더 (노션 게시 페이지) — 노션 자체 좌우 여백·제목을 바깥으로 밀어 잘라냄 ── */
+    .leave-frame { position: relative; height: 720px; overflow: hidden; }
+    #iframeContainer .leave-frame iframe { display: block; top: -215px; left: -92px; width: calc(100% + 184px); height: calc(100% + 215px); border: 0; }
 
     .page-footer {
       display: none; align-self: stretch; align-items: center; justify-content: flex-end;
@@ -726,6 +732,18 @@
           </div>
         </div>
 
+        <div class="notice-board leave-board">
+          <div class="nb-head">
+            <div class="nb-title-wrap">
+              <span class="material-symbols-outlined">calendar_month</span>
+              <div class="nb-title">연차 캘린더</div>
+            </div>
+          </div>
+          <div class="leave-frame" id="leaveFrame">
+            <div class="nb-empty">불러오는 중…</div>
+          </div>
+        </div>
+
         </div><!-- /.main-cols -->
 
         <div class="page-footer">
@@ -751,6 +769,7 @@
     setInterval(updateClock, 1000);
     initNoticeTicker();
     initNaverNoticeBoard();
+    initLeaveCalendar();
 
     if (currentUserId) {
       document.querySelectorAll('.display-user').forEach(el => el.textContent = currentUserId + "님"); // 이름 로드 후 교체됨
@@ -854,6 +873,23 @@
         const list = document.getElementById('nbList');
         if (list) list.innerHTML = '<div class="nb-empty">공지를 불러오지 못했습니다</div>';
       });
+    }
+
+    // 게시 주소는 로그인 없이 열리므로 공개 소스에 적지 않고 로그인 계정만 읽는 DB에서 가져옴
+    function initLeaveCalendar() {
+      const box = document.getElementById('leaveFrame');
+      const fail = (err) => {
+        console.error('연차 캘린더 불러오기 실패', err);
+        box.innerHTML = '<div class="nb-empty">연차 캘린더를 불러오지 못했습니다</div>';
+      };
+      onValue(ref(db, 'tools/leave_cal'), (snap) => {
+        if (!snap.val()) return fail('주소 없음');
+        const f = document.createElement('iframe');
+        f.title = '연차 캘린더';
+        f.loading = 'lazy';
+        f.src = snap.val();
+        box.replaceChildren(f);
+      }, fail);
     }
 
     window.refreshNaverNotices = async function() {
