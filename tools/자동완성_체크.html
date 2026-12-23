@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>대량 키워드 자동완성 체커</title>
+    <title>자동완성 체크</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
     <style>
         :root {
@@ -69,14 +69,7 @@
             border-radius: 8px;
             background: var(--panel-alt);
             display: flex; align-items: center; justify-content: center;
-        }
-        .logo-dot {
-            width: 9px; height: 9px;
-            border-radius: 50%;
-            background: var(--accent);
-            box-shadow: 0 0 8px var(--accent);
-            animation: pulse-dot 2s ease-in-out infinite;
-        }
+        }
 
         .eyebrow {
             font-family: var(--font-mono);
@@ -212,21 +205,21 @@
             border-radius: 4px;
             border: 1px solid var(--border);
             white-space: nowrap;
-        }
-
-        @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+        }
         @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
         @keyframes scanline { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-    </style>
+    @media (max-width: 600px) { body { padding: 12px; } .container { padding: 18px 14px; } .btn { padding: 13px 8px; gap: 6px; font-size: 14px; } th, td { padding: 9px 6px; } .col-num { width: 32px; } .col-kw { width: 30%; } .col-yn { width: 62px; } .col-cnt { width: 44px; } .kw-cell { white-space: normal; } .tag { white-space: normal; } }
+</style>
+<link rel="stylesheet" href="../icons.css">
 </head>
 <body>
 
 <div class="container">
     <div class="scan-header">
-        <div class="logo-chip"><span class="logo-dot"></span></div>
+        <div class="logo-chip"><span class="mi" style="color:var(--signal)" aria-hidden="true">fact_check</span></div>
         <div>
             <p class="eyebrow">Naver Autocomplete Scan</p>
-            <h1>대량 키워드 자동완성 체커</h1>
+            <h1>자동완성 체크</h1>
         </div>
     </div>
     <p class="hint">// 분석할 키워드를 한 줄에 하나씩 입력해 주세요</p>

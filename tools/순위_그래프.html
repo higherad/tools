@@ -4,11 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>순위 그래프</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
   /* 디자인: RankForMe 항목 상세 팝업(stats·chart) — 팝업 대신 오른쪽 패널에 표시 */
-  :root { --bg:#f3f5f9; --card:#fff; --text:#131722; --sub:#6b7385; --line:#e5e8ef; --pri:#3b5bfd; --pri-soft:#edf0ff; --up:#e5383b; --down:#2f6fed; --start:#ff7a00;
+  :root { --bg:#f4f5f9; --card:#fff; --text:#141a2e; --sub:#5f6880; --line:#e4e7ef; --pri:#30438a; --pri-soft:#eef1fa; --up:#e5383b; --down:#2f6fed; --start:#ff7a00;
     --shadow:0 1px 2px rgba(20,25,40,.06),0 4px 14px rgba(20,25,40,.05); }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
@@ -27,7 +26,7 @@
   h1 { font-size:20px; margin:0 0 4px; }
   .muted { color:var(--sub); } .small { font-size:13px; } .tiny { font-size:12px; }
   .up { color:var(--up); font-weight:700; } .down { color:var(--down); font-weight:700; }
-  .card { background:var(--card); border-radius:18px; padding:16px; box-shadow:var(--shadow); margin-bottom:12px; }
+  .card { background:var(--card); border-radius:14px; padding:16px; box-shadow:var(--shadow); margin-bottom:12px; }
   .drop { border:2px dashed var(--line); text-align:center; cursor:pointer; color:var(--sub); padding:28px 16px; }
   .drop.over { border-color:var(--pri); background:var(--pri-soft); color:var(--text); }
   .drop.small { padding:12px; font-size:13px; }
@@ -54,11 +53,11 @@
   .ctip.below { transform:translate(-50%,12px); } .ctip b { font-size:14px; } .ctip div { flex-basis:100%; white-space:normal; }
   .empty { text-align:center; color:var(--sub); padding:30px 0; font-size:13px; }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div class="wrap">
-  <h1>📈 순위 그래프</h1>
-  <div class="muted small" style="margin-bottom:14px">진행현황에서 받은 순위표 엑셀을 넣고 업체를 고르면 오른쪽에 순위 그래프를 보여줍니다.</div>
+  <header class="tool-head"><h1><span class="mi" aria-hidden="true">show_chart</span>순위 그래프</h1><p>진행현황에서 받은 순위표 엑셀을 넣고 업체를 고르면 오른쪽에 순위 그래프를 보여줍니다.</p></header>
   <div class="card drop" id="drop">순위표 파일을 끌어다 놓거나 클릭해서 올리기</div>
   <input type="file" id="file" accept=".xlsx,.xls" hidden>
   <div class="main" id="main" hidden>

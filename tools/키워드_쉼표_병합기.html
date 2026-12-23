@@ -13,15 +13,15 @@
   input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
   input[type=number] { -moz-appearance:textfield; appearance:textfield; }
     :root {
-      --primary: #6366f1;
-      --primary-hover: #4f46e5;
-      --split-color: #0ea5e9;
-      --secondary: #64748b;
-      --bg: #f8fafc;
+      --primary: #16234f;
+      --primary-hover: #30438a;
+      --split-color: #16234f;
+      --secondary: #5f6880;
+      --bg: #f7f8fb;
       --card-bg: #ffffff;
-      --text-main: #1e293b;
-      --text-sub: #64748b;
-      --border: #e2e8f0;
+      --text-main: #141a2e;
+      --text-sub: #5f6880;
+      --border: #e4e7ef;
     }
 
     body {
@@ -29,7 +29,7 @@
       background: var(--bg);
       color: var(--text-main);
       margin: 0;
-      padding: 40px 20px;
+      padding: 28px 20px;
       line-height: 1.5;
     }
 
@@ -39,8 +39,7 @@
     }
 
     header {
-      text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 18px;
     }
 
     header h1 {
@@ -174,15 +173,15 @@
 
     button#convert { background: var(--primary); color: white; }
     button#convert:hover { background: var(--primary-hover); }
-    button#clear { background: #f1f5f9; color: var(--secondary); }
-    button#clear:hover { background: #e2e8f0; }
+    button#clear { background: #eef0f6; color: var(--secondary); }
+    button#clear:hover { background: #e4e7ef; }
     button#split { background: var(--split-color); color: white; }
-    button#split:hover { background: #0284c7; }
-    button#split-clear { background: #f1f5f9; color: var(--secondary); }
-    button#split-clear:hover { background: #e2e8f0; }
-    .ha-info { position: relative; top: -1px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 15px; height: 15px; border-radius: 50%; border: 1px solid #94a3b8; color: #64748b; font-size: 10px; font-weight: 700; cursor: help; outline: none; }
+    button#split:hover { background: #30438a; }
+    button#split-clear { background: #eef0f6; color: var(--secondary); }
+    button#split-clear:hover { background: #e4e7ef; }
+    .ha-info { position: relative; top: -1px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 15px; height: 15px; border-radius: 50%; border: 1px solid #94a3b8; color: #5f6880; font-size: 10px; font-weight: 700; cursor: help; outline: none; }
     .ha-info::before { content: 'i'; }
-    .ha-info:hover::after, .ha-info:focus::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 10; white-space: pre; background: #1e293b; color: #fff; font-size: 12px; font-weight: 400; line-height: 1.6; padding: 8px 10px; border-radius: 6px; }
+    .ha-info:hover::after, .ha-info:focus::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 10; white-space: pre; background: #141a2e; color: #fff; font-size: 12px; font-weight: 400; line-height: 1.6; padding: 8px 10px; border-radius: 6px; }
     #remove-card { grid-column: 1 / -1; padding: 16px 24px; }
     #remove-words { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; height: 42px; outline: none; }
 
@@ -201,7 +200,7 @@
       font-size: 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: #f1f5f9;
+      background: #eef0f6;
       color: var(--secondary);
     }
     #random-toggle.active { background: var(--primary); color: white; border-color: var(--primary); }
@@ -219,14 +218,14 @@
       height: 32px;
       padding: 0 12px;
       font-size: 12px;
-      background: #eff6ff;
+      background: #eef1fa;
       color: var(--primary);
       border-radius: 6px;
       flex: none;
     }
 
     .copy-btn.split-copy {
-      background: #e0f2fe;
+      background: #eef1fa;
       color: var(--split-color);
     }
 
@@ -256,7 +255,6 @@
       font-weight: 700;
       font-size: 13px;
       color: var(--primary);
-      text-transform: uppercase;
     }
 
     .group-title.split { color: var(--split-color); }
@@ -274,7 +272,7 @@
     .result-area {
       font-family: monospace;
       font-size: 13px;
-      background: #f8fafc;
+      background: #f7f8fb;
       color: #334155;
       line-height: 1.5;
       resize: vertical;
@@ -283,14 +281,12 @@
     .result-area.merge { height: 60px; }
     .result-area.split { height: 200px; }
   </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 
 <div class="container">
-  <header>
-    <h1>키워드 쉼표 병합기</h1>
-    <p>줄바꿈 ↔ 쉼표 변환 도구</p>
-  </header>
+  <header class="tool-head"><h1><span class="mi" aria-hidden="true">merge</span>키워드 쉼표 병합기</h1><p>줄바꿈 키워드를 쉼표로 묶거나, 쉼표 키워드를 한 줄씩 나눕니다.</p></header>
 
   <div class="two-col">
     <!-- 지울 단어 (병합·분리 공용) -->
@@ -389,7 +385,7 @@
       const original = btn.textContent;
       const origBg   = btn.style.background || '';
       const origColor = btn.style.color || '';
-      btn.textContent = '완료 ✨';
+      btn.textContent = '완료';
       btn.style.background = '#059669';
       btn.style.color = 'white';
       setTimeout(() => {

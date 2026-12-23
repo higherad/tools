@@ -1,0 +1,38 @@
+/* 도구·매크로 안쪽 페이지 공통 모양 — index.html과 같은 색·글꼴. 각 페이지 <style> 뒤에서 불러와 같은 이름의 규칙을 덮음 */
+/* 폰은 글꼴 용량이 커서 기본 글꼴 */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css') (min-width: 769px);
+@import url('icons.css');
+
+body { font-family: Pretendard, system-ui, sans-serif; background: #f4f5f9; color: #141a2e; }
+button, input, select, textarea { font-family: inherit; }
+:focus-visible { outline: 2px solid #f2611c; outline-offset: 2px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 0; border-color: #16234f; box-shadow: 0 0 0 3px rgba(242, 97, 28, .28); }
+
+h1, .top-bar h1 { font-size: 20px; font-weight: 700; letter-spacing: 0; text-align: left; color: #141a2e; }
+/* 제목 + 한 줄 설명 */
+.tool-head { grid-column: 1 / -1; width: 100%; max-width: 1000px; margin: 0 0 16px; }
+.tool-head h1 { margin: 0; font-size: 20px; font-weight: 700; color: #141a2e; }
+.tool-head .badge { margin-left: 4px; font-size: 12px; vertical-align: 2px; } /* 서버 연결 상태는 항상 제목 옆 */
+.tool-head .mi { margin-right: 8px; font-size: 26px; color: #5669a8; vertical-align: -5px; }
+.tool-head p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #5f6880; }
+:is(.wrap, .layout, .container, .top-bar) > .tool-head { margin-bottom: 0; }
+.container:has(> .input-card, > .two-col, > .tab-wrapper) > .tool-head, .wrap:has(> .drop) > .tool-head { margin-bottom: 16px; }
+
+label { font-size: 13px; }
+.card:not(.drop), .main-card, .save-manager, .control-panel, .result-section, .tab-wrapper { border: 1px solid #e4e7ef; box-shadow: none; }
+.card, .save-manager, .control-panel, .result-section, .tab-wrapper { border-radius: 14px; }
+.card-header { background: #fff; }
+.card-title, .section-title, .save-header { font-size: 15px; font-weight: 700; color: #141a2e; }
+.btn, .run-btn, .btn-main { border-radius: 10px; box-shadow: none; white-space: nowrap; }
+
+/* 실행 순서가 있는 매크로의 머리띠 */
+.page-header { box-shadow: none; }
+.page-header h1 { color: #fff; }
+.page-header p { font-size: 13px; opacity: .9; }
+.page-header-icon { font-size: 30px; }
+.step-icon .mi { color: #5669a8; }
+.upload-icon, .empty-icon, .action-icon { color: #5669a8; font-size: 34px; }
+
+.log-area { background: #10193a; }
+.log-time { color: #8a97c4; }
+

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>카카오 선물하기 찜 조회</title>
+    <title>카카오 찜 조회</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
     <style>
         :root {
@@ -146,7 +146,8 @@
 
         @keyframes heartbeat { 0%,100% { transform: scale(1); } 25% { transform: scale(1.15); } 40% { transform: scale(1); } }
         @keyframes spin { to { transform: rotate(360deg); } }
-    </style>
+    @media (max-width: 600px) { body { padding: 12px; } .bubble { padding: 24px 18px; } }
+</style>
 </head>
 <body>
 
@@ -154,7 +155,7 @@
     <div class="head-row">
         <div class="badge"><span class="pulse">💛</span></div>
         <div>
-            <h1>카카오 선물하기 찜 조회</h1>
+            <h1>카카오 찜 조회</h1>
             <div class="sub">상품 URL을 넣으면 하트(찜) 수를 긁어옵니다</div>
         </div>
     </div>

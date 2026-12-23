@@ -3,135 +3,137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>애드로그 메모 관리</title>
+<title>애드로그 메모</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', -apple-system, sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+  body { font-family: Pretendard, system-ui, sans-serif; background: #f4f5f9; color: #141a2e; min-height: 100vh; }
 
   .layout { display: grid; grid-template-columns: 280px 1fr 340px; gap: 16px; padding: 20px; max-width: 1400px; margin: 0 auto; }
 
   .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); overflow: hidden; }
-  .card-header { background: #f8f9fb; padding: 12px 16px; border-bottom: 1px solid #e8eaf0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-  .card-title  { font-size: 13px; font-weight: 700; color: #2d3748; display: flex; align-items: center; gap: 6px; }
+  .card-header { background: #f7f8fb; padding: 12px 16px; border-bottom: 1px solid #e4e7ef; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .card-title  { font-size: 13px; font-weight: 700; color: #141a2e; display: flex; align-items: center; gap: 6px; }
   .card-body   { padding: 16px; }
 
-  label { display: block; font-size: 11px; font-weight: 600; color: #4a5568; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
-  input[type="text"] { width: 100%; padding: 8px 10px; border: 1.5px solid #e2e8f0; border-radius: 7px; font-size: 13px; color: #2d3748; outline: none; transition: border-color 0.2s; margin-bottom: 10px; }
-  input[type="text"]:focus { border-color: #0277bd; }
-  input::placeholder { color: #a0aec0; }
+  label { display: block; font-size: 11px; font-weight: 600; color: #465069; margin-bottom: 4px; }
+  input[type="text"] { width: 100%; padding: 8px 10px; border: 1.5px solid #e4e7ef; border-radius: 7px; font-size: 13px; color: #141a2e; outline: none; transition: border-color 0.2s; margin-bottom: 10px; }
+  input[type="text"]:focus { border-color: #16234f; }
+  input::placeholder { color: #6d7690; }
 
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; white-space: nowrap; }
-  .btn:disabled { background: #a0aec0 !important; cursor: not-allowed; }
-  .btn-blue    { background: #0277bd; color: #fff; }
-  .btn-blue:hover    { background: #01579b; }
+  .btn:disabled { background: #b4bbcd !important; cursor: not-allowed; }
+  .btn-blue    { background: #16234f; color: #fff; }
+  .btn-blue:hover    { background: #30438a; }
   .btn-danger  { background: #fff1f0; color: #e53e3e; border: 1.5px solid #fed7d7; padding: 4px 10px; font-size: 12px; border-radius: 6px; }
   .btn-danger:hover  { background: #ffe0de; }
   .btn-sm { padding: 4px 10px; font-size: 12px; }
   .btn-full { width: 100%; padding: 11px; font-size: 13px; font-weight: 800; border-radius: 8px; }
 
-  .divider { border: none; border-top: 1px solid #e8eaf0; margin: 14px 0; }
+  .divider { border: none; border-top: 1px solid #e4e7ef; margin: 14px 0; }
 
   /* MID 테이블 */
   .mid-table-wrap { overflow-x: auto; }
   .mid-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   .mid-table thead th {
-    background: #f8f9fb; padding: 8px 8px; text-align: left;
-    font-size: 10px; font-weight: 700; color: #718096;
-    text-transform: uppercase; letter-spacing: 0.4px;
-    border-bottom: 1px solid #e8eaf0; white-space: nowrap;
+    background: #f7f8fb; padding: 8px 8px; text-align: left;
+    font-size: 10px; font-weight: 700; color: #5f6880;
+    border-bottom: 1px solid #e4e7ef; white-space: nowrap;
   }
   .mid-table thead th:first-child { padding-left: 12px; }
-  .mid-table tbody tr { border-bottom: 1px solid #f0f2f5; transition: background 0.1s; }
+  .mid-table tbody tr { border-bottom: 1px solid #f4f5f9; transition: background 0.1s; }
   .mid-table tbody tr:last-child { border-bottom: none; }
-  .mid-table tbody tr:hover { background: #fafbfc; }
-  .mid-table tbody tr.checked { background: #e3f2fd; }
+  .mid-table tbody tr:hover { background: #f7f8fb; }
+  .mid-table tbody tr.checked { background: #eef1fa; }
   .mid-table td { padding: 6px 8px; vertical-align: middle; }
   .mid-table td:first-child { padding-left: 12px; }
 
-  .td-mid { font-weight: 700; color: #2d3748; font-family: monospace; font-size: 12px; white-space: nowrap; }
-  .td-input { width: 100%; padding: 4px 7px; border: 1px solid #e2e8f0; border-radius: 5px; font-size: 11.5px; color: #2d3748; outline: none; }
-  .td-input:focus { border-color: #0277bd; }
+  .td-mid { font-weight: 700; color: #141a2e; font-family: monospace; font-size: 12px; white-space: nowrap; }
+  .td-input { width: 100%; padding: 4px 7px; border: 1px solid #e4e7ef; border-radius: 5px; font-size: 11.5px; color: #141a2e; outline: none; }
+  .td-input:focus { border-color: #16234f; }
 
   .status-badge { display: inline-block; padding: 2px 7px; border-radius: 100px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
-  .s-ready   { background: #edf2f7; color: #718096; }
-  .s-running { background: #e3f2fd; color: #1565c0; }
+  .s-ready   { background: #edf2f7; color: #5f6880; }
+  .s-running { background: #eef1fa; color: #16234f; }
   .s-updated { background: #c6f6d5; color: #276749; }
   .s-skipped { background: #fef9c3; color: #b7791f; }
   .s-norow   { background: #fed7d7; color: #c53030; }
   .s-error   { background: #fed7d7; color: #c53030; }
 
-  .select-all-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f8f9fb; border-bottom: 1px solid #e8eaf0; font-size: 12px; font-weight: 600; color: #4a5568; }
-  .select-all-row input[type="checkbox"] { width: 14px; height: 14px; accent-color: #0277bd; cursor: pointer; }
+  .select-all-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f7f8fb; border-bottom: 1px solid #e4e7ef; font-size: 12px; font-weight: 600; color: #465069; }
+  .select-all-row input[type="checkbox"] { width: 14px; height: 14px; accent-color: #16234f; cursor: pointer; }
 
-  .empty-msg { text-align: center; padding: 36px 16px; color: #a0aec0; font-size: 13px; }
+  .empty-msg { text-align: center; padding: 36px 16px; color: #6d7690; font-size: 13px; }
 
   .badge { display: inline-block; padding: 2px 7px; border-radius: 100px; font-size: 11px; font-weight: 700; }
-  .badge-blue { background: #e3f2fd; color: #1565c0; }
-  .badge-teal { background: #e0f2f1; color: #00695c; border: 1px solid #b2dfdb; }
+  .badge-blue { background: #eef1fa; color: #16234f; }
+  .badge-teal { background: #eef1fa; color: #24346b; border: 1px solid #cfd6ec; }
 
   /* 우측 */
   .right-panel { display: flex; flex-direction: column; gap: 14px; }
   .summary-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; margin-bottom: 14px; }
-  .sum-item { background: #f8f9fb; border-radius: 8px; padding: 10px 12px; text-align: center; }
-  .sum-label { font-size: 10px; font-weight: 700; color: #718096; text-transform: uppercase; }
-  .sum-value { font-size: 20px; font-weight: 800; color: #2d3748; margin-top: 3px; }
-  .sum-value.blue  { color: #0277bd; }
+  .sum-item { background: #f7f8fb; border-radius: 8px; padding: 10px 12px; text-align: center; }
+  .sum-label { font-size: 10px; font-weight: 700; color: #5f6880; }
+  .sum-value { font-size: 20px; font-weight: 800; color: #141a2e; margin-top: 3px; }
+  .sum-value.blue  { color: #16234f; }
   .sum-value.green { color: #2e7d32; }
 
-  .log-area { background: #1a202c; border-radius: 8px; padding: 12px 14px; height: 300px; overflow-y: auto; font-family: 'Consolas', monospace; font-size: 11.5px; line-height: 1.7; }
+  .log-area { background: #141a2e; border-radius: 8px; padding: 12px 14px; height: 300px; overflow-y: auto; font-family: 'Consolas', monospace; font-size: 11.5px; line-height: 1.7; }
   .log-line    { display: flex; gap: 8px; }
-  .log-time    { color: #4a5568; flex-shrink: 0; }
-  .log-msg     { color: #e2e8f0; }
+  .log-time    { color: #465069; flex-shrink: 0; }
+  .log-msg     { color: #e4e7ef; }
   .log-success .log-msg { color: #68d391; }
   .log-fail    .log-msg { color: #fc8181; }
   .log-info    .log-msg { color: #63b3ed; }
   .log-warn    .log-msg { color: #f6e05e; }
 
-  .progress-wrap { background: #e2e8f0; border-radius: 100px; height: 4px; overflow: hidden; display: none; }
-  .progress-bar  { height: 100%; background: linear-gradient(90deg, #0277bd, #2e7d32); border-radius: 100px; width: 0%; transition: width 0.3s; }
+  .progress-wrap { background: #e4e7ef; border-radius: 100px; height: 4px; overflow: hidden; display: none; }
+  .progress-bar  { height: 100%; background: linear-gradient(90deg, #16234f, #2e7d32); border-radius: 100px; width: 0%; transition: width 0.3s; }
 
 
   /* 엑셀 업로드 드롭존 */
   .excel-upload-area {
-    border: 2px dashed #cbd5e0;
+    border: 2px dashed #c9cfde;
     border-radius: 10px;
     padding: 18px 16px;
     text-align: center;
     cursor: pointer;
     transition: all 0.2s;
-    background: #fafbfc;
+    background: #f7f8fb;
   }
   .excel-upload-area:hover, .excel-upload-area.drag-over {
-    border-color: #0277bd;
-    background: #e3f2fd;
+    border-color: #16234f;
+    background: #eef1fa;
   }
   .excel-upload-area .upload-icon { font-size: 28px; margin-bottom: 6px; }
-  .excel-upload-area .upload-text { font-size: 13px; font-weight: 600; color: #4a5568; }
+  .excel-upload-area .upload-text { font-size: 13px; font-weight: 600; color: #465069; }
 
-  .excel-tpl-btn { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:5px; border:1px solid #bbdefb; background:#fff; color:#0277bd; text-decoration:none; cursor:pointer; transition:all .15s; }
-  .excel-tpl-btn:hover { background:#e3f2fd; border-color:#0277bd; }
+  .excel-tpl-btn { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:5px; border:1px solid #cfd6ec; background:#fff; color:#16234f; text-decoration:none; cursor:pointer; transition:all .15s; }
+  .excel-tpl-btn:hover { background:#eef1fa; border-color:#16234f; }
 
   @media (max-width: 1100px) { .layout { grid-template-columns: 260px 1fr; } .right-panel { grid-column: 1 / -1; } }
   @media (max-width: 700px)  { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .layout { grid-template-columns: minmax(0, 1fr); padding: 12px; } .td-input { min-width: 64px; } }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div class="layout">
+  <header class="tool-head"><h1><span class="mi" aria-hidden="true">edit_note</span>애드로그 메모 <span class="badge badge-teal" id="server-status">연결 확인 중...</span></h1><p>엑셀로 넣은 MID의 애드로그 메모를 찾아 바꾸거나 지웁니다.</p></header>
 
   <!-- 좌측: 설정 + 엑셀 등록 -->
   <div style="display:flex;flex-direction:column;gap:14px;">
 
     <!-- 엑셀 등록 -->
     <div class="card">
-      <div class="card-header"><span class="card-title">📂 엑셀 등록</span><a class="excel-tpl-btn" href="양식/애드로그메모_양식.xlsx" download="애드로그메모_양식.xlsx" title="양식 받기" aria-label="양식 받기"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2h-4v11H5l7 7 7-7h-5V2z"/></svg></a></div>
+      <div class="card-header"><span class="card-title">엑셀 등록</span><a class="excel-tpl-btn" href="양식/애드로그메모_양식.xlsx" download="애드로그메모_양식.xlsx" title="양식 받기" aria-label="양식 받기"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2h-4v11H5l7 7 7-7h-5V2z"/></svg></a></div>
       <div class="card-body">
         <div class="excel-upload-area" id="excel-drop-zone" onclick="document.getElementById('excel-file-input').click()">
-          <div class="upload-icon">📊</div>
+          <div class="upload-icon mi" aria-hidden="true">upload_file</div>
           <div class="upload-text">엑셀 파일을 끌어다 놓거나 클릭해서 올리기</div>
         </div>
         <input type="file" id="excel-file-input" accept=".xlsx,.xls" style="display:none;" onchange="loadExcel(this.files[0])" />
-        <div id="excel-status" style="font-size:11.5px;color:#718096;margin-top:6px;text-align:center;"></div>
+        <div id="excel-status" style="font-size:11.5px;color:#5f6880;margin-top:6px;text-align:center;"></div>
       </div>
     </div>
 
@@ -141,21 +143,21 @@
   <div>
     <div class="card">
       <div class="card-header">
-        <span class="card-title">📝 처리 목록 <span class="badge badge-blue" id="mid-count">0</span></span>
+        <span class="card-title">처리 목록 <span class="badge badge-blue" id="mid-count">0</span></span>
         <button class="btn btn-danger btn-sm" onclick="removeAll()">전체삭제</button>
       </div>
 
       <!-- 공통 룰 적용 바 -->
-      <div style="padding:10px 14px;background:#f0f7ff;border-bottom:1px solid #bee3f8;">
-        <div style="font-size:11px;font-weight:700;color:#1565c0;margin-bottom:8px;">⚙️ 공통 룰 — 선택 항목에 일괄 적용</div>
+      <div style="padding:10px 14px;background:#f7f8fb;border-bottom:1px solid #e4e7ef;">
+        <div style="font-size:11px;font-weight:700;color:#16234f;margin-bottom:8px;">공통 룰 — 선택 항목에 일괄 적용</div>
         <div style="display:grid;grid-template-columns:1fr 18px 1fr 1fr auto;gap:6px;align-items:end;">
           <div>
-            <label style="color:#1565c0;">변경 조건</label>
+            <label style="color:#16234f;">변경 조건</label>
             <input type="text" id="g-from" placeholder="찾을 텍스트" value="1test" style="margin-bottom:0;" />
           </div>
-          <div style="text-align:center;padding-bottom:1px;color:#a0aec0;font-size:13px;">→</div>
+          <div style="text-align:center;padding-bottom:1px;color:#6d7690;font-size:13px;">→</div>
           <div>
-            <label style="color:#1565c0;">변경 결과</label>
+            <label style="color:#16234f;">변경 결과</label>
             <input type="text" id="g-to" placeholder="바꿀 텍스트" value="end" style="margin-bottom:0;" />
           </div>
           <div>
@@ -172,7 +174,7 @@
       <div class="select-all-row">
         <input type="checkbox" id="chk-all" onchange="toggleAll(this)">
         <span>전체 선택</span>
-        <span style="color:#718096;font-weight:400;" id="sel-count">0개 선택됨</span>
+        <span style="color:#5f6880;font-weight:400;" id="sel-count">0개 선택됨</span>
       </div>
 
       <div class="mid-table-wrap">
@@ -200,17 +202,17 @@
   <!-- 우측: 실행 -->
   <div class="right-panel">
     <div class="card">
-      <div class="card-header"><span class="card-title">⚡ 실행</span><span class="badge badge-teal" id="server-status">연결 확인 중...</span></div>
+      <div class="card-header"><span class="card-title">실행</span></div>
       <div class="card-body">
         <div class="summary-grid">
           <div class="sum-item"><div class="sum-label">전체 MID</div><div class="sum-value blue" id="sum-total">0</div></div>
           <div class="sum-item"><div class="sum-label">변경 완료</div><div class="sum-value green" id="sum-updated">0</div></div>
         </div>
         <hr class="divider">
-        <button class="btn btn-blue btn-full" id="btn-run" onclick="runProcess()" disabled>⚡ 선택 항목 실행</button>
+        <button class="btn btn-blue btn-full" id="btn-run" onclick="runProcess()" disabled>선택 항목 실행</button>
         <div style="height:8px;"></div>
         <div class="progress-wrap" id="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
-        <div style="text-align:center;font-size:11px;color:#718096;margin-top:4px;" id="progress-text"></div>
+        <div style="text-align:center;font-size:11px;color:#5f6880;margin-top:4px;" id="progress-text"></div>
         <div class="log-area" id="log-area" style="margin-top:12px;">
           <div class="log-line log-info">
             <span class="log-time">--:--:--</span>
@@ -300,10 +302,10 @@ function renderTable() {
 
   tbody.innerHTML = entries.map((e, i) => `
     <tr id="row-${i}" class="${e.checked?'checked':''}">
-      <td><input type="checkbox" ${e.checked?'checked':''} onchange="toggleCheck(${i},this)" style="width:14px;height:14px;accent-color:#0277bd;cursor:pointer;"></td>
-      <td class="td-mid">${esc(e.mid)}${e.result?`<div style="font-size:10px;color:#718096;margin-top:1px;">${esc(e.result)}</div>`:''}</td>
+      <td><input type="checkbox" ${e.checked?'checked':''} onchange="toggleCheck(${i},this)" style="width:14px;height:14px;accent-color:#16234f;cursor:pointer;"></td>
+      <td class="td-mid">${esc(e.mid)}${e.result?`<div style="font-size:10px;color:#5f6880;margin-top:1px;">${esc(e.result)}</div>`:''}</td>
       <td><input class="td-input" value="${esc(e.change_from)}" placeholder="찾을 텍스트" oninput="updateField(${i},'change_from',this.value)"></td>
-      <td style="text-align:center;color:#a0aec0;font-size:12px;">→</td>
+      <td style="text-align:center;color:#6d7690;font-size:12px;">→</td>
       <td><input class="td-input" value="${esc(e.change_to)}" placeholder="바꿀 텍스트" oninput="updateField(${i},'change_to',this.value)"></td>
       <td><input class="td-input" value="${esc(e.delete_cond)}" placeholder="삭제 조건" oninput="updateField(${i},'delete_cond',this.value)"></td>
       <td><span class="status-badge ${sc[e.status]||'s-ready'}">${st[e.status]||'대기'}</span></td>
@@ -450,7 +452,7 @@ function loadExcel(file) {
   if (!file) return;
   const statusEl = document.getElementById('excel-status');
   statusEl.textContent = '읽는 중...';
-  statusEl.style.color = '#718096';
+  statusEl.style.color = '#5f6880';
 
   const reader = new FileReader();
   reader.onload = function(e) {

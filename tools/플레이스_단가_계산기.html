@@ -7,9 +7,9 @@
 
 <style>
 :root{
-  --bg:#f1f3f8;--card:#fff;--text:#111827;--muted:#6b7280;
-  --accent:#2563eb;--ok:#0d9488;
-  --error:#dc2626;--error-l:#fef2f2;--line:#e5e7eb;--line2:#f8fafc;
+  --bg:#f4f5f9;--card:#fff;--text:#141a2e;--muted:#5f6880;
+  --accent:#16234f;--ok:#0d9488;
+  --error:#dc2626;--error-l:#fef2f2;--line:#e4e7ef;--line2:#f7f8fb;
   --shadow:0 2px 8px rgba(0,0,0,.07);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -21,7 +21,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSy
 .card-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:7px}
 .ic{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
 
-.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin-bottom:5px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.4px;margin-bottom:5px}
 input[type=number],input[type=text],input[type=date],select{
   width:100%;height:42px;padding:0 12px;border:1.5px solid var(--line);
   border-radius:10px;font-size:14px;font-family:inherit;background:var(--line2);
@@ -49,13 +49,13 @@ input[type=number]{-moz-appearance:textfield}
 /* 세그먼트(모드) 스위치 */
 .seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:3px;gap:2px;flex-shrink:0}
 .seg-btn{border:none;background:transparent;padding:8px 16px;border-radius:999px;font:600 12.5px inherit;color:var(--muted);cursor:pointer;transition:all .18s}
-.seg-btn.active{background:var(--accent);color:#fff;box-shadow:0 3px 8px -3px rgba(37,99,235,.5)}
+.seg-btn.active{background:var(--accent);color:#fff;box-shadow:0 3px 8px -3px rgba(22,35,79,.4)}
 .seg-btn:not(.active):hover{color:var(--text)}
 
 /* 안내문구 */
 .summary-box{background:var(--line2);border:1.5px dashed var(--line);border-radius:12px;padding:16px;font-size:14px;line-height:2;white-space:pre-line;min-height:240px;color:var(--text);font-family:inherit}
 .copy-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s}
-.copy-btn:hover{background:#1d4ed8}
+.copy-btn:hover{background:#30438a}
 .copy-btn.ok{background:var(--ok)}
 
 /* 환불 모달 항목 */
@@ -75,17 +75,20 @@ input[type=number]{-moz-appearance:textfield}
   .row{flex-direction:column}
   .row.grid3{grid-template-columns:1fr}
 }
+@media(max-width:600px){.col{flex:none}}
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div class="wrap">
+  <header class="tool-head"><h1><span class="mi" aria-hidden="true">calculate</span>플레이스 단가 계산기</h1><p>트래픽·슬롯 금액을 계산해 고객에게 보낼 안내 문구를 만듭니다. 환불 금액도 계산할 수 있습니다.</p></header>
 
 <!-- 단가 및 수량 입력 -->
 <div class="card">
   <div class="card-top">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <div class="card-title"><div class="ic" style="background:#eff4ff;color:var(--accent)">💰</div>단가 및 수량 입력</div>
-      <button class="btn btn-ghost btn-sm" id="openRefundModal" style="color:var(--error);border-color:#fecaca">↩️ 환불 계산</button>
+      <div class="card-title"><div class="ic" style="background:#eef1fa;color:var(--accent)"><span class="mi" aria-hidden="true" style="font-size:18px">payments</span></div>단가 및 수량 입력</div>
+      <button class="btn btn-ghost btn-sm" id="openRefundModal" style="color:var(--error);border-color:#fecaca">환불 계산</button>
     </div>
     <div class="seg">
       <button class="seg-btn active" id="modeBtn1">트래픽</button>
@@ -108,7 +111,7 @@ input[type=number]{-moz-appearance:textfield}
 <!-- ③ 안내 문구 -->
 <div class="card">
   <div class="card-top">
-    <div class="card-title"><div class="ic" style="background:#f0fdfa;color:var(--ok)">📋</div>안내 문구</div>
+    <div class="card-title"><div class="ic" style="background:#eef1fa;color:var(--accent)"><span class="mi" aria-hidden="true" style="font-size:18px">description</span></div>안내 문구</div>
     <button class="copy-btn" id="copy1">복사</button>
   </div>
   <div class="summary-box" id="summary1"></div>
@@ -119,7 +122,7 @@ input[type=number]{-moz-appearance:textfield}
   <div style="background:#fff;border-radius:18px;max-width:600px;width:100%;margin:0 auto;box-shadow:0 8px 32px rgba(0,0,0,.18);border:2px solid #fecaca;overflow:hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;background:var(--error-l);padding:16px 20px;border-bottom:2px solid #fecaca">
       <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;color:var(--error)">
-        <div class="ic" style="background:#fff;color:var(--error)">↩️</div>환불 금액 계산기
+        <div class="ic" style="background:#fff;color:var(--error)"><span class="mi" aria-hidden="true" style="font-size:18px">undo</span></div>환불 금액 계산기
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="btn btn-danger btn-sm" id="addRefundBlock">+ 환불 항목 추가</button>
@@ -200,7 +203,7 @@ input[type=number]{-moz-appearance:textfield}
     el.innerHTML = `
       <div class="refund-row-head">
         <span class="refund-row-num">환불 항목 ${idx}</span>
-        <button class="btn btn-ghost btn-icon rdel" style="color:var(--error);border-color:#fecaca" title="삭제">🗑</button>
+        <button class="btn btn-ghost btn-icon rdel" style="color:var(--error);border-color:#fecaca" title="삭제" aria-label="삭제"><span class="mi" aria-hidden="true" style="font-size:18px">delete</span></button>
       </div>
       <div class="refund-row-grid">
         <div class="field">

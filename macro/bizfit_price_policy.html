@@ -3,64 +3,63 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BizFit 영업점 단가 정책</title>
+<title>영업점 단가 정책</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', -apple-system, sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+  body { font-family: Pretendard, system-ui, sans-serif; background: #f4f5f9; color: #141a2e; min-height: 100vh; }
 
   .container { max-width: 1200px; margin: 24px auto; padding: 0 20px 60px; display: flex; flex-direction: column; gap: 18px; }
 
   .top-bar { display: flex; align-items: center; justify-content: space-between; }
-  .top-bar h1 { font-size: 18px; font-weight: 800; color: #1a202c; }
+  .top-bar h1 { font-size: 18px; font-weight: 800; color: #141a2e; }
 
   .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); overflow: hidden; }
   .card-header {
-    background: #f8f9fb; padding: 13px 18px; border-bottom: 1px solid #e8eaf0;
+    background: #f7f8fb; padding: 13px 18px; border-bottom: 1px solid #e4e7ef;
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   }
-  .card-title { font-size: 13px; font-weight: 700; color: #2d3748; display: flex; align-items: center; gap: 7px; }
+  .card-title { font-size: 13px; font-weight: 700; color: #141a2e; display: flex; align-items: center; gap: 7px; }
   .card-body { padding: 18px; }
 
   .form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
   .form-group { flex: 1; min-width: 180px; }
   .form-group label {
-    display: block; font-size: 11px; font-weight: 700; color: #718096;
-    text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 5px;
+    display: block; font-size: 11px; font-weight: 700; color: #5f6880; margin-bottom: 5px;
   }
   input[type="text"], input[type="password"] {
-    width: 100%; padding: 9px 12px; border: 1.5px solid #e2e8f0; border-radius: 8px;
-    font-size: 14px; color: #2d3748; outline: none; transition: border-color 0.2s;
+    width: 100%; padding: 9px 12px; border: 1.5px solid #e4e7ef; border-radius: 8px;
+    font-size: 14px; color: #141a2e; outline: none; transition: border-color 0.2s;
   }
-  input:focus { border-color: #00897b; }
+  input:focus { border-color: #16234f; }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     padding: 9px 18px; border-radius: 8px; font-size: 13.5px; font-weight: 700;
     cursor: pointer; border: none; transition: all 0.15s; white-space: nowrap;
   }
-  .btn-teal { background: #00897b; color: #fff; }
-  .btn-teal:hover { background: #00695c; }
-  .btn-teal:disabled { background: #a0aec0; cursor: not-allowed; }
-  .btn-success { background: #276749; color: #fff; font-size: 15px; padding: 13px 24px; border-radius: 10px; width: 100%; }
-  .btn-success:hover { background: #1e5138; }
-  .btn-success:disabled { background: #a0aec0; cursor: not-allowed; }
+  .btn-teal { background: #16234f; color: #fff; }
+  .btn-teal:hover { background: #30438a; }
+  .btn-teal:disabled { background: #b4bbcd; cursor: not-allowed; }
+  .btn-success { background: #16234f; color: #fff; font-size: 15px; padding: 13px 24px; border-radius: 10px; width: 100%; }
+  .btn-success:hover { background: #30438a; }
+  .btn-success:disabled { background: #b4bbcd; cursor: not-allowed; }
 
   .badge { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: 700; }
-  .badge-teal { background: #e0f2f1; color: #00695c; border: 1px solid #b2dfdb; }
-  .badge-count { background: #ebf4ff; color: #2b6cb0; }
+  .badge-teal { background: #eef1fa; color: #24346b; border: 1px solid #cfd6ec; }
+  .badge-count { background: #eef1fa; color: #24346b; }
 
   .search-wrap {
-    display: flex; align-items: center; gap: 6px; background: #f0f2f5;
-    border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 5px 10px;
+    display: flex; align-items: center; gap: 6px; background: #f4f5f9;
+    border: 1.5px solid #e4e7ef; border-radius: 8px; padding: 5px 10px;
   }
   .search-icon { font-size: 13px; }
   .search-wrap input { border: none; background: transparent; outline: none; font-size: 13px; width: 160px; padding: 0; align-self: stretch; }
 
   .select-all-row {
     display: flex; align-items: center; gap: 8px; padding: 10px 16px;
-    background: #f8f9fb; border-bottom: 1px solid #e8eaf0; font-size: 13px; font-weight: 600; color: #4a5568;
+    background: #f7f8fb; border-bottom: 1px solid #e4e7ef; font-size: 13px; font-weight: 600; color: #465069;
   }
-  .select-all-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #00897b; cursor: pointer; }
+  .select-all-row input[type="checkbox"] { width: 16px; height: 16px; accent-color: #16234f; cursor: pointer; }
 
   /* 영업점 그리드 */
   .branch-grid {
@@ -70,10 +69,10 @@
   }
   .chk-item {
     display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 6px;
-    font-size: 12.5px; color: #2d3748; cursor: pointer;
+    font-size: 12.5px; color: #141a2e; cursor: pointer;
   }
   .chk-item:hover { background: #f7fafc; }
-  .chk-item input { width: 15px; height: 15px; accent-color: #00897b; cursor: pointer; flex-shrink: 0; }
+  .chk-item input { width: 15px; height: 15px; accent-color: #16234f; cursor: pointer; flex-shrink: 0; }
   .chk-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* 등급 그리드 */
@@ -85,58 +84,57 @@
   /* 항목 테이블 */
   .item-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .item-table th {
-    text-align: left; padding: 8px 10px; background: #f8f9fb; font-size: 11px; font-weight: 700;
-    color: #718096; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid #e8eaf0;
+    text-align: left; padding: 8px 10px; background: #f7f8fb; font-size: 11px; font-weight: 700;
+    color: #5f6880; border-bottom: 1px solid #e4e7ef;
   }
-  .item-table td { padding: 7px 10px; border-bottom: 1px solid #f0f2f5; vertical-align: middle; }
-  .item-table input[type="checkbox"] { width: 16px; height: 16px; accent-color: #00897b; cursor: pointer; }
+  .item-table td { padding: 7px 10px; border-bottom: 1px solid #f4f5f9; vertical-align: middle; }
+  .item-table input[type="checkbox"] { width: 16px; height: 16px; accent-color: #16234f; cursor: pointer; }
   .item-table input[type="text"] { width: 120px; padding: 6px 8px; font-size: 13px; border-radius: 7px; }
-  .item-table input[type="text"]:disabled { background: #f7fafc; color: #cbd5e0; }
+  .item-table input[type="text"]:disabled { background: #f7fafc; color: #c9cfde; }
 
-  .empty-state { text-align: center; padding: 30px 20px; color: #a0aec0; font-size: 13px; }
+  .empty-state { text-align: center; padding: 30px 20px; color: #6d7690; font-size: 13px; }
 
   .radio-row { display: flex; gap: 18px; align-items: center; }
-  .radio-opt { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: #4a5568; cursor: pointer; }
-  .radio-opt input { width: 16px; height: 16px; accent-color: #00897b; cursor: pointer; }
+  .radio-opt { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: #465069; cursor: pointer; }
+  .radio-opt input { width: 16px; height: 16px; accent-color: #16234f; cursor: pointer; }
 
   .summary-row {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;
   }
-  .summary-item { background: #f8f9fb; border-radius: 10px; padding: 14px 16px; text-align: center; }
-  .summary-label { font-size: 11px; font-weight: 700; color: #718096; text-transform: uppercase; letter-spacing: 0.4px; }
-  .summary-value { font-size: 22px; font-weight: 800; color: #2d3748; margin-top: 4px; }
-  .summary-value.teal { color: #00897b; }
+  .summary-item { background: #f7f8fb; border-radius: 10px; padding: 14px 16px; text-align: center; }
+  .summary-label { font-size: 11px; font-weight: 700; color: #5f6880; }
+  .summary-value { font-size: 22px; font-weight: 800; color: #141a2e; margin-top: 4px; }
+  .summary-value.teal { color: #16234f; }
 
-  .progress-wrap { background: #e2e8f0; border-radius: 100px; height: 6px; overflow: hidden; display: none; margin-top: 12px; }
-  .progress-bar { height: 100%; background: linear-gradient(90deg, #00897b, #48bb78); border-radius: 100px; width: 0%; transition: width 0.4s ease; }
-  #progress-text { text-align: center; font-size: 13px; color: #718096; margin-top: 6px; }
+  .progress-wrap { background: #e4e7ef; border-radius: 100px; height: 6px; overflow: hidden; display: none; margin-top: 12px; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, #16234f, #5669a8); border-radius: 100px; width: 0%; transition: width 0.4s ease; }
+  #progress-text { text-align: center; font-size: 13px; color: #5f6880; margin-top: 6px; }
 
   .log-area {
-    background: #1a202c; border-radius: 10px; padding: 12px 14px; height: 320px;
+    background: #141a2e; border-radius: 10px; padding: 12px 14px; height: 320px;
     overflow-y: auto; font-family: 'Consolas', 'Monaco', monospace; font-size: 12px; line-height: 1.7; margin-top: 16px;
   }
   .log-line { display: flex; gap: 10px; }
-  .log-time { color: #4a5568; flex-shrink: 0; }
-  .log-msg { color: #e2e8f0; white-space: pre-wrap; word-break: break-all; }
+  .log-time { color: #465069; flex-shrink: 0; }
+  .log-msg { color: #e4e7ef; white-space: pre-wrap; word-break: break-all; }
   .log-success .log-msg { color: #68d391; }
   .log-fail .log-msg { color: #fc8181; }
   .log-info .log-msg { color: #4fd1c5; }
   .log-warn .log-msg { color: #f6e05e; }
 
-  .divider { border: none; border-top: 1px solid #e8eaf0; margin: 16px 0; }
+  .divider { border: none; border-top: 1px solid #e4e7ef; margin: 16px 0; }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 
 <div class="container">
 
-  <div class="top-bar">
-    <h1>💵 BizFit 영업점 단가 정책</h1>
-  </div>
+  <header class="tool-head"><h1><span class="mi" aria-hidden="true">request_quote</span>영업점 단가 정책 <span class="badge badge-teal" id="server-status">연결 확인 중...</span></h1><p>비즈핏에 로그인해 영업점과 등급을 고르고 단가를 한 번에 바꿉니다.</p></header>
 
   <!-- 로그인 -->
   <div class="card">
-    <div class="card-header"><span class="card-title">🔐 로그인</span><span class="badge badge-teal" id="server-status">연결 확인 중...</span></div>
+    <div class="card-header"><span class="card-title">로그인</span></div>
     <div class="card-body">
       <div class="form-row">
         <div class="form-group">
@@ -148,7 +146,7 @@
           <input type="password" id="inp-pw" placeholder="패스워드" autocomplete="new-password">
         </div>
         <div>
-          <button class="btn btn-teal" id="btn-load" onclick="loadBranches()">📥 영업점 불러오기</button>
+          <button class="btn btn-teal" id="btn-load" onclick="loadBranches()">영업점 불러오기</button>
         </div>
       </div>
     </div>
@@ -157,16 +155,16 @@
   <!-- 영업점 목록 -->
   <div class="card">
     <div class="card-header">
-      <span class="card-title">🏢 영업점 목록 <span class="badge badge-count" id="branch-count">0</span></span>
+      <span class="card-title">영업점 목록 <span class="badge badge-count" id="branch-count">0</span></span>
       <div class="search-wrap">
-        <span class="search-icon">🔍</span>
+        <span class="mi" aria-hidden="true" style="font-size:17px;">search</span>
         <input type="text" id="inp-search" placeholder="영업점명 검색" oninput="renderBranches()">
       </div>
     </div>
     <div class="select-all-row">
       <input type="checkbox" id="chk-branch-all" onchange="toggleAllBranches(this)">
       <span>전체 선택</span>
-      <span style="color:#718096;font-weight:400;" id="branch-selected-count">0개 선택됨</span>
+      <span style="color:#5f6880;font-weight:400;" id="branch-selected-count">0개 선택됨</span>
     </div>
     <div class="branch-grid" id="branch-grid">
       <div class="empty-state" style="grid-column:1/-1;">로그인 후 영업점을 불러오세요.</div>
@@ -176,12 +174,12 @@
   <!-- 등급 선택 -->
   <div class="card">
     <div class="card-header">
-      <span class="card-title">🎖️ 적용 등급 <span class="badge badge-count" id="grade-count">0</span></span>
+      <span class="card-title">적용 등급 <span class="badge badge-count" id="grade-count">0</span></span>
     </div>
     <div class="select-all-row">
       <input type="checkbox" id="chk-grade-all" onchange="toggleAllGrades(this)">
       <span>전체 선택</span>
-      <span style="color:#718096;font-weight:400;" id="grade-selected-count">0개 선택됨</span>
+      <span style="color:#5f6880;font-weight:400;" id="grade-selected-count">0개 선택됨</span>
     </div>
     <div class="grade-grid" id="grade-grid">
       <div class="empty-state" style="grid-column:1/-1;">영업점을 먼저 불러오세요.</div>
@@ -190,7 +188,7 @@
 
   <!-- 항목별 단가 -->
   <div class="card">
-    <div class="card-header"><span class="card-title">💰 적용할 단가 항목</span></div>
+    <div class="card-header"><span class="card-title">적용할 단가 항목</span></div>
     <div class="card-body" style="padding:8px 0;">
       <table class="item-table" id="item-table">
         <thead><tr><th style="width:40px;"></th><th>항목</th><th>적용 단가 (캐시)</th></tr></thead>
@@ -201,7 +199,7 @@
 
   <!-- 적용 실행 -->
   <div class="card">
-    <div class="card-header"><span class="card-title">⚡ 일괄 적용</span></div>
+    <div class="card-header"><span class="card-title">일괄 적용</span></div>
     <div class="card-body">
 
       <div class="radio-row" style="margin-bottom:16px;">
@@ -227,8 +225,8 @@
       <hr class="divider">
 
       <div style="display:flex; gap:10px;">
-        <button class="btn btn-teal" id="btn-collect" onclick="startCollect()" disabled style="flex:1;">📥 현재 단가 수집 (시트 기록)</button>
-        <button class="btn btn-success" id="btn-apply" onclick="startApply()" disabled style="flex:1;">⚡ 일괄 적용 실행</button>
+        <button class="btn btn-teal" id="btn-collect" onclick="startCollect()" disabled style="flex:1;">현재 단가 수집 (시트 기록)</button>
+        <button class="btn btn-success" id="btn-apply" onclick="startApply()" disabled style="flex:1;">일괄 적용 실행</button>
       </div>
 
       <div class="progress-wrap" id="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
@@ -314,7 +312,7 @@ async function loadBranches() {
     addLog(`❌ 서버 연결 실패: ${e.message}`, 'fail');
   } finally {
     btn.disabled = false;
-    btn.textContent = '📥 영업점 불러오기';
+    btn.textContent = '영업점 불러오기';
   }
 }
 

@@ -3,9 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>순위 키워드 필터</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>10위 이내 키워드</title>
     <style>
   /* 숫자 입력 화살표(스피너) 제거 */
   input[type=number]::-webkit-outer-spin-button,
@@ -14,28 +12,28 @@
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
-            --bg: #f4f4f0;
+            --bg: #f4f5f9;
             --card: #ffffff;
-            --border: #e8e8e4;
-            --border-strong: #d0d0c8;
-            --accent: #2563eb;
-            --accent-light: #eff4ff;
-            --text: #1a1a18;
-            --text-muted: #888880;
-            --text-sub: #555550;
+            --border: #e4e7ef;
+            --border-strong: #c9cfde;
+            --accent: #16234f;
+            --accent-light: #eef1fa;
+            --text: #141a2e;
+            --text-muted: #5f6880;
+            --text-sub: #465069;
             --success-bg: #f0faf4;
             --success-text: #1a7a40;
-            --tag-bg: #f0f0ec;
+            --tag-bg: #eef0f6;
             --radius: 10px;
             --radius-sm: 6px;
         }
 
         body {
-            font-family: 'Noto Sans KR', sans-serif;
+            font-family: inherit;
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            padding: 40px 16px 80px;
+            padding: 28px 16px 60px;
         }
 
         .container {
@@ -84,8 +82,7 @@
             font-size: 11px;
             font-weight: 600;
             color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
+            
             margin-bottom: 8px;
         }
 
@@ -97,7 +94,7 @@
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
             font-size: 13px;
-            font-family: 'Noto Sans KR', monospace;
+            font-family: inherit;
             background: #fafafa;
             color: var(--text);
             resize: vertical;
@@ -138,7 +135,7 @@
             color: var(--text);
             outline: none;
             text-align: center;
-            font-family: 'Noto Sans KR', sans-serif;
+            font-family: inherit;
         }
         .input-inline .unit {
             font-size: 12px;
@@ -156,13 +153,13 @@
             border-radius: var(--radius-sm);
             font-size: 14px;
             font-weight: 600;
-            font-family: 'Noto Sans KR', sans-serif;
+            font-family: inherit;
             cursor: pointer;
             transition: background 0.15s, transform 0.1s;
             letter-spacing: -0.2px;
             white-space: nowrap;
         }
-        .run-btn:hover { background: #1d4ed8; }
+        .run-btn:hover { background: #30438a; }
         .run-btn:active { transform: scale(0.98); }
 
         /* Empty */
@@ -204,7 +201,7 @@
             color: var(--accent);
             cursor: pointer;
         }
-        .keyword-name:hover { color: #1d4ed8; }
+        .keyword-name:hover { color: #30438a; }
 
         .rank-badge {
             background-color: var(--success-bg);
@@ -223,7 +220,7 @@
             border: 1px solid var(--border);
             border-radius: var(--radius-sm);
             padding: 12px 14px;
-            background: #fafaf8;
+            background: #f7f8fb;
             cursor: pointer;
             transition: background 0.12s, border-color 0.12s;
             display: flex;
@@ -281,15 +278,14 @@
             white-space: nowrap;
         }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-    </style>
+    @media (max-width: 600px) { .result-grid { grid-template-columns: 1fr; } }
+</style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 
 <div class="container">
-    <div class="page-header">
-        <div class="page-title">순위 키워드 필터</div>
-        <div class="page-desc">키워드를 클릭하면 복사됩니다. 결과는 조회수 높은 순으로 정렬됩니다.</div>
-    </div>
+    <header class="tool-head"><h1><span class="mi" aria-hidden="true">search</span>10위 이내 키워드</h1><p>붙여넣은 순위 데이터에서 정한 순위 안의 키워드만 골라 조회수 높은 순으로 보여줍니다. 키워드를 누르면 복사됩니다.</p></header>
 
     <div class="card input-card">
         <div class="field-label">데이터 입력</div>

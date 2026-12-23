@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BizFit 캠페인 취소/삭제</title>
+<title>캠페인 취소/삭제</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    font-family: 'Segoe UI', -apple-system, sans-serif;
-    background: #f0f2f5;
-    color: #1a1a2e;
+    font-family: Pretendard, system-ui, sans-serif;
+    background: #f4f5f9;
+    color: #141a2e;
     min-height: 100vh;
   }
 
@@ -32,9 +32,9 @@
     overflow: hidden;
   }
   .card-header {
-    background: #f8f9fb;
+    background: #f7f8fb;
     padding: 13px 18px;
-    border-bottom: 1px solid #e8eaf0;
+    border-bottom: 1px solid #e4e7ef;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -42,7 +42,7 @@
   .card-title {
     font-size: 13px;
     font-weight: 700;
-    color: #2d3748;
+    color: #141a2e;
     display: flex;
     align-items: center;
     gap: 7px;
@@ -53,10 +53,8 @@
     display: block;
     font-size: 11px;
     font-weight: 600;
-    color: #4a5568;
+    color: #465069;
     margin-bottom: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
   }
 
   .btn {
@@ -74,9 +72,9 @@
   }
   .btn-danger   { background: #fff1f0; color: #e53e3e; border: 1.5px solid #fed7d7; padding: 4px 10px; font-size: 12px; border-radius: 6px; white-space: nowrap; }
   .btn-danger:hover   { background: #ffe0de; }
-  .btn-run      { background: #7b1fa2; color: #fff; font-size: 14px; font-weight: 800; padding: 12px 24px; border-radius: 8px; width: 100%; }
-  .btn-run:hover      { background: #6a1b9a; }
-  .btn-run:disabled   { background: #a0aec0; cursor: not-allowed; }
+  .btn-run      { background: #16234f; color: #fff; font-size: 14px; font-weight: 800; padding: 12px 24px; border-radius: 8px; width: 100%; }
+  .btn-run:hover      { background: #30438a; }
+  .btn-run:disabled   { background: #b4bbcd; cursor: not-allowed; }
   .btn-sm { padding: 4px 10px; font-size: 12px; }
 
   /* 테이블 */
@@ -87,26 +85,24 @@
     font-size: 12.5px;
   }
   .mid-table thead th {
-    background: #f8f9fb;
+    background: #f7f8fb;
     padding: 8px 10px;
     text-align: left;
     font-size: 11px;
     font-weight: 700;
-    color: #718096;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    border-bottom: 1px solid #e8eaf0;
+    color: #5f6880;
+    border-bottom: 1px solid #e4e7ef;
     white-space: nowrap;
   }
   .mid-table thead th:first-child { padding-left: 12px; }
-  .mid-table tbody tr { border-bottom: 1px solid #f0f2f5; transition: background 0.1s; }
+  .mid-table tbody tr { border-bottom: 1px solid #f4f5f9; transition: background 0.1s; }
   .mid-table tbody tr:last-child { border-bottom: none; }
-  .mid-table tbody tr:hover { background: #fafbfc; }
-  .mid-table tbody tr.checked { background: #faf5ff; }
+  .mid-table tbody tr:hover { background: #f7f8fb; }
+  .mid-table tbody tr.checked { background: #eef1fa; }
   .mid-table td { padding: 7px 10px; vertical-align: middle; }
   .mid-table td:first-child { padding-left: 12px; }
 
-  .td-mid  { font-weight: 700; color: #2d3748; font-family: monospace; font-size: 12px; }
+  .td-mid  { font-weight: 700; color: #141a2e; font-family: monospace; font-size: 12px; }
 
   .type-badge { display: inline-block; padding: 1px 7px; border-radius: 100px; font-size: 9.5px; font-weight: 700; white-space: nowrap; margin-left: 5px; }
   .type-agency { background: #feebc8; color: #c05621; }
@@ -119,7 +115,7 @@
     font-weight: 700;
     margin-right: 3px;
   }
-  .ab-bizfit { background: #e9d8fd; color: #553c9a; }
+  .ab-bizfit { background: #e2e7f6; color: #24346b; }
   .ab-none   { background: #fed7d7; color: #c53030; }
 
   .status-badge {
@@ -130,7 +126,7 @@
     font-weight: 700;
     white-space: nowrap;
   }
-  .s-ready   { background: #edf2f7; color: #718096; }
+  .s-ready   { background: #edf2f7; color: #5f6880; }
   .s-running { background: #fef9c3; color: #b7791f; }
   .s-success { background: #c6f6d5; color: #276749; }
   .s-partial { background: #feebc8; color: #c05621; }
@@ -141,20 +137,20 @@
     align-items: center;
     gap: 8px;
     padding: 9px 14px;
-    background: #f8f9fb;
-    border-bottom: 1px solid #e8eaf0;
+    background: #f7f8fb;
+    border-bottom: 1px solid #e4e7ef;
     font-size: 12px;
     font-weight: 600;
-    color: #4a5568;
+    color: #465069;
   }
-  .select-all-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: #7b1fa2; cursor: pointer; }
+  .select-all-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: #16234f; cursor: pointer; }
 
-  .empty-state { text-align: center; padding: 48px 20px; color: #a0aec0; font-size: 13px; }
+  .empty-state { text-align: center; padding: 48px 20px; color: #6d7690; font-size: 13px; }
   .empty-icon  { font-size: 32px; margin-bottom: 10px; }
 
   .badge { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: 700; }
-  .badge-purple { background: #faf5ff; color: #6b21a8; border: 1px solid #e9d5ff; }
-  .badge-teal { background: #e0f2f1; color: #00695c; border: 1px solid #b2dfdb; }
+  .badge-purple { background: #eef1fa; color: #24346b; border: 1px solid #cfd6ec; }
+  .badge-teal { background: #eef1fa; color: #24346b; border: 1px solid #cfd6ec; }
 
   .summary-row {
     display: grid;
@@ -163,17 +159,17 @@
     margin-bottom: 16px;
   }
   .summary-item {
-    background: #f8f9fb;
+    background: #f7f8fb;
     border-radius: 8px;
     padding: 12px 14px;
     text-align: center;
   }
-  .summary-label { font-size: 10px; font-weight: 700; color: #718096; text-transform: uppercase; letter-spacing: 0.4px; }
-  .summary-value { font-size: 22px; font-weight: 800; color: #2d3748; margin-top: 4px; }
-  .summary-value.purple { color: #7b1fa2; }
+  .summary-label { font-size: 10px; font-weight: 700; color: #5f6880; }
+  .summary-value { font-size: 22px; font-weight: 800; color: #141a2e; margin-top: 4px; }
+  .summary-value.purple { color: #16234f; }
 
   .log-area {
-    background: #1a202c;
+    background: #141a2e;
     border-radius: 10px;
     padding: 12px 14px;
     height: 320px;
@@ -183,59 +179,59 @@
     line-height: 1.7;
   }
   .log-line    { display: flex; gap: 10px; }
-  .log-time    { color: #4a5568; flex-shrink: 0; }
-  .log-msg     { color: #e2e8f0; }
+  .log-time    { color: #465069; flex-shrink: 0; }
+  .log-msg     { color: #e4e7ef; }
   .log-success .log-msg { color: #68d391; }
   .log-fail    .log-msg { color: #fc8181; }
   .log-info    .log-msg { color: #b794f4; }
   .log-warn    .log-msg { color: #f6e05e; }
 
-  .progress-wrap { background: #e2e8f0; border-radius: 100px; height: 5px; overflow: hidden; display: none; margin-bottom: 8px; }
-  .progress-bar  { height: 100%; background: linear-gradient(90deg, #7b1fa2, #e040fb); border-radius: 100px; width: 0%; transition: width 0.4s ease; }
+  .progress-wrap { background: #e4e7ef; border-radius: 100px; height: 5px; overflow: hidden; display: none; margin-bottom: 8px; }
+  .progress-bar  { height: 100%; background: linear-gradient(90deg, #16234f, #5669a8); border-radius: 100px; width: 0%; transition: width 0.4s ease; }
 
-  .divider { border: none; border-top: 1px solid #e8eaf0; margin: 14px 0; }
+  .divider { border: none; border-top: 1px solid #e4e7ef; margin: 14px 0; }
 
   .search-wrap {
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #f0f2f5;
-    border: 1.5px solid #e2e8f0;
+    background: #f4f5f9;
+    border: 1.5px solid #e4e7ef;
     border-radius: 7px;
     padding: 4px 10px;
     transition: border-color 0.2s;
   }
-  .search-wrap:focus-within { border-color: #7b1fa2; background: #fff; }
+  .search-wrap:focus-within { border-color: #16234f; background: #fff; }
   .search-wrap input {
     border: none;
     background: transparent;
     outline: none;
     font-size: 12px;
-    color: #2d3748;
+    color: #141a2e;
     width: 140px;
     padding: 0;
     height: 22px;
   }
-  .search-wrap input::placeholder { color: #a0aec0; }
+  .search-wrap input::placeholder { color: #6d7690; }
 
   .excel-upload-area {
-    border: 2px dashed #cbd5e0;
+    border: 2px dashed #c9cfde;
     border-radius: 10px;
     padding: 18px 16px;
     text-align: center;
     cursor: pointer;
     transition: all 0.2s;
-    background: #fafbfc;
+    background: #f7f8fb;
   }
   .excel-upload-area:hover, .excel-upload-area.drag-over {
-    border-color: #0277bd;
-    background: #e3f2fd;
+    border-color: #16234f;
+    background: #eef1fa;
   }
   .excel-upload-area .upload-icon { font-size: 28px; margin-bottom: 6px; }
-  .excel-upload-area .upload-text { font-size: 13px; font-weight: 600; color: #4a5568; }
+  .excel-upload-area .upload-text { font-size: 13px; font-weight: 600; color: #465069; }
   #excel-file-input { display: none; }
-  .excel-tpl-btn { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:5px; border:1px solid #e9d5ff; background:#fff; color:#7b1fa2; text-decoration:none; cursor:pointer; transition:all .15s; }
-  .excel-tpl-btn:hover { background:#faf5ff; border-color:#7b1fa2; }
+  .excel-tpl-btn { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:5px; border:1px solid #cfd6ec; background:#fff; color:#16234f; text-decoration:none; cursor:pointer; transition:all .15s; }
+  .excel-tpl-btn:hover { background:#eef1fa; border-color:#16234f; }
 
   @media (max-width: 1000px) {
     .container { grid-template-columns: 260px 1fr; }
@@ -245,21 +241,23 @@
     .container { grid-template-columns: 1fr; }
   }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 
 <div class="container">
+  <header class="tool-head"><h1><span class="mi" aria-hidden="true">cancel</span>캠페인 취소/삭제 <span class="badge badge-teal" id="server-status">연결 확인 중...</span></h1><p>잘못 접수한 비즈핏 캠페인을 엑셀로 넣어 한 번에 취소·삭제합니다.</p></header>
 
   <!-- 좌측: 엑셀 등록 -->
   <div>
     <div class="card">
       <div class="card-header">
-        <span class="card-title">📂 엑셀 등록</span>
+        <span class="card-title">엑셀 등록</span>
         <a class="excel-tpl-btn" href="양식/캠페인_취소삭제_양식.xlsx" download="캠페인_취소삭제_양식.xlsx" title="양식 받기" aria-label="양식 받기"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2h-4v11H5l7 7 7-7h-5V2z"/></svg></a>
       </div>
       <div class="card-body">
         <div class="excel-upload-area" id="excel-drop-zone" onclick="document.getElementById('excel-file-input').click()">
-          <div class="upload-icon">📊</div>
+          <div class="upload-icon mi" aria-hidden="true">upload_file</div>
           <div class="upload-text">엑셀 파일을 끌어다 놓거나 클릭해서 올리기</div>
         </div>
         <input type="file" id="excel-file-input" accept=".xlsx,.xls" onchange="handleExcelFile(this.files[0])">
@@ -271,16 +269,16 @@
   <div>
     <div class="card">
       <div class="card-header">
-        <span class="card-title">📋 처리 목록 <span class="badge badge-purple" id="entry-count">0</span></span>
+        <span class="card-title">처리 목록 <span class="badge badge-purple" id="entry-count">0</span></span>
         <div class="search-wrap">
-          <span style="font-size:12px;">🔍</span>
+          <span class="mi" aria-hidden="true" style="font-size:17px;">search</span>
           <input type="text" id="inp-search" placeholder="영업점명 / MID 검색" oninput="filterList(this.value)" lang="ko" inputmode="text" />
         </div>
       </div>
       <div class="select-all-row">
         <input type="checkbox" id="chk-all" onchange="toggleAll(this)">
         <span>전체 선택</span>
-        <span style="color:#718096;font-weight:400;" id="selected-count-small">0개 선택됨</span>
+        <span style="color:#5f6880;font-weight:400;" id="selected-count-small">0개 선택됨</span>
         <div style="margin-left:auto;display:flex;gap:6px;">
           <button class="btn btn-danger btn-sm" onclick="removeAll()">전체삭제</button>
         </div>
@@ -298,7 +296,7 @@
           <tbody id="entry-tbody">
             <tr><td colspan="4">
               <div class="empty-state">
-                <div class="empty-icon">📋</div>
+                <div class="empty-icon mi" aria-hidden="true">inbox</div>
                 <div>등록된 MID가 없습니다.<br>좌측에서 엑셀로 등록해주세요.</div>
               </div>
             </td></tr>
@@ -312,8 +310,7 @@
   <div class="run-panel">
     <div class="card">
       <div class="card-header">
-        <span class="card-title">⚡ 실행</span>
-        <span class="badge badge-teal" id="server-status">연결 확인 중...</span>
+        <span class="card-title">실행</span>
       </div>
       <div class="card-body">
         <div class="summary-row">
@@ -330,14 +327,14 @@
         <hr class="divider">
 
         <button class="btn btn-run" id="btn-run" onclick="startProcess()" disabled>
-          ⚡ 처리 시작
+          처리 시작
         </button>
 
         <div style="height:10px;"></div>
         <div class="progress-wrap" id="progress-wrap">
           <div class="progress-bar" id="progress-bar"></div>
         </div>
-        <div style="text-align:center;font-size:12px;color:#718096;margin-top:4px;" id="progress-text"></div>
+        <div style="text-align:center;font-size:12px;color:#5f6880;margin-top:4px;" id="progress-text"></div>
 
         <div class="log-area" id="log-area" style="margin-top:14px;">
           <div class="log-line log-info">
@@ -409,7 +406,7 @@ function renderList() {
   document.getElementById('entry-count').textContent = entries.length;
 
   if (!entries.length) {
-    tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">📋</div><div>등록된 MID가 없습니다.<br>좌측에서 엑셀로 등록해주세요.</div></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon mi" aria-hidden="true">inbox</div><div>등록된 MID가 없습니다.<br>좌측에서 엑셀로 등록해주세요.</div></div></td></tr>`;
     syncAll(); return;
   }
 
@@ -418,7 +415,7 @@ function renderList() {
     : entries;
 
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon">🔍</div><div>검색 결과가 없습니다.</div></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="empty-icon mi" aria-hidden="true">search</div><div>검색 결과가 없습니다.</div></div></td></tr>`;
     syncAll(); return;
   }
 
@@ -429,10 +426,10 @@ function renderList() {
     const i = entries.indexOf(e);
     return `
     <tr id="row-${i}" class="${e.checked ? 'checked' : ''}">
-      <td><input type="checkbox" ${e.checked?'checked':''} onchange="toggleItem(${i},this)" style="width:15px;height:15px;accent-color:#7b1fa2;cursor:pointer;"></td>
+      <td><input type="checkbox" ${e.checked?'checked':''} onchange="toggleItem(${i},this)" style="width:15px;height:15px;accent-color:#16234f;cursor:pointer;"></td>
       <td>
         <div class="td-mid">${esc(e.mid)}${e.agency ? `<span class="type-badge type-agency">${esc(e.agency)}</span>` : ''}</div>
-        ${e.result ? `<div style="font-size:10.5px;color:#718096;margin-top:2px;">${esc(e.result)}</div>` : ''}
+        ${e.result ? `<div style="font-size:10.5px;color:#5f6880;margin-top:2px;">${esc(e.result)}</div>` : ''}
       </td>
       <td>
         ${e.do_bizfit ? '<span class="action-badge ab-bizfit">비즈핏취소</span>' : ''}

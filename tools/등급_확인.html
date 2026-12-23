@@ -2,20 +2,20 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <title>등급명 검색 번호부</title>
+  <title>등급 확인</title>
   <style>
     body {
-      font-family: "Noto Sans KR", sans-serif;
+      font-family: inherit;
       background: #f4f6f9;
       padding: 30px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
-    h1 { color: #2e7d32; margin-bottom: 20px; }
+    h1 { color: #16234f; margin-bottom: 20px; }
 
     .search-container {
-      width: 90%;
+      width: 100%;
       max-width: 1000px;
       margin-bottom: 30px;
       position: sticky;
@@ -25,10 +25,10 @@
     #searchInput {
       width: 100%;
       padding: 15px 20px;
-      font-size: 18px;
-      border: 2px solid #2e7d32;
-      border-radius: 30px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      font-size: 16px;
+      border: 2px solid #16234f;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(22,35,79,.08);
       outline: none;
       box-sizing: border-box;
     }
@@ -37,7 +37,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 12px;
-      width: 90%;
+      width: 100%;
       max-width: 1000px;
     }
 
@@ -53,18 +53,19 @@
       border-left: 4px solid transparent;
     }
     .item:not(.hidden):hover {
-      background: #e9f5e9;
+      background: #eef1fa;
       transform: translateY(-2px);
-      border-left: 4px solid #2e7d32;
+      border-left: 4px solid #16234f;
     }
     .hidden { display: none; }
-    .num { font-weight: bold; color: #2e7d32; width: 50px; font-size: 14px; }
+    .num { font-weight: bold; color: #16234f; width: 50px; font-size: 14px; }
     .name { flex-grow: 1; text-align: left; padding-left: 10px; color: #333; font-weight: 500; }
     .system { background: #fff3e0; border-left-color: #ff9800; }
   </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
-  <h1>등급명 검색</h1>
+  <header class="tool-head"><h1><span class="mi" aria-hidden="true">military_tech</span>등급 확인</h1><p>번호나 등급명, 초성으로 등급을 찾습니다.</p></header>
   <div class="search-container">
     <input type="text" id="searchInput" placeholder="번호, 단어, 또는 초성(예: ㅇㅍ)을 입력하세요..." lang="ko" inputmode="text">
   </div>

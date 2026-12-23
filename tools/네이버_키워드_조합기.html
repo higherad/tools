@@ -2,15 +2,15 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>SEO Keyword Master (Integrated Version)</title>
+    <title>네이버 키워드 조합기</title>
     <style>
   /* 숫자 입력 화살표(스피너) 제거 */
   input[type=number]::-webkit-outer-spin-button,
   input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
   input[type=number] { -moz-appearance:textfield; appearance:textfield; }
         :root {
-            --primary: #4e73df; --danger: #e74a3b;
-            --gray-100: #f8f9fc; --gray-200: #eaecf4; --gray-800: #5a5c69;
+            --primary: #16234f; --danger: #e74a3b;
+            --gray-100: #f7f8fb; --gray-200: #e4e7ef; --gray-800: #141a2e;
         }
         body { font-family: 'Pretendard', 'Malgun Gothic', sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: var(--gray-800); }
         .app-container { max-width: 1100px; margin: 0 auto; }
@@ -21,7 +21,7 @@
         .slot-grid { display: flex; gap: 12px; margin-bottom: 0; }
 
         .slot-box { display: flex; align-items: center; background: #fff; border: 1px solid var(--gray-200); border-radius: 8px; overflow: hidden; transition: 0.2s; flex: 1; min-width: 0; }
-        .slot-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(78, 115, 223, 0.1); }
+        .slot-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(22, 35, 79, .1); }
 
         .slot-btn { width: 45px; height: 42px; border: none; background: var(--gray-100); cursor: pointer; font-weight: bold; border-right: 1px solid var(--gray-200); flex-shrink: 0; font-size: 14px; }
         .slot-btn.active { background: var(--primary); color: white; border-right-color: var(--primary); }
@@ -47,32 +47,35 @@
         .control-panel { background: white; padding: 25px; border-radius: 12px; margin-bottom: 25px; display: flex; flex-direction: column; align-items: center; gap: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
         .qty-row { display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 16px; }
         .qty-input { width: 90px; padding: 8px; border: 1px solid #ccc; border-radius: 8px; text-align: center; font-size: 16px; outline: none; }
-        .btn-main { width: 100%; max-width: 600px; padding: 18px; background: var(--primary); color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 10px rgba(78, 115, 223, 0.3); }
-        .btn-main:hover { background: #2e59d9; transform: translateY(-1px); }
+        .btn-main { width: 100%; max-width: 600px; padding: 18px; background: var(--primary); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 10px rgba(78, 115, 223, 0.3); }
+        .btn-main:hover { background: #30438a; transform: translateY(-1px); }
 
         /* 결과 영역 */
         .result-section { background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); overflow: hidden; border: 1px solid #ddd; }
         .result-header { padding: 15px 20px; border-bottom: 1px solid #eee; background: #fff; display: flex; justify-content: space-between; align-items: center; }
         .result-header span { font-size: 14px; font-weight: bold; color: #555; }
-        .hint { font-size: 12px; color: #999; font-weight: normal; margin-left: 10px; }
+        .hint { font-size: 12px; color: #5f6880; font-weight: normal; margin-left: 10px; }
 
         .result-outer { position: relative; height: 450px; overflow-y: auto; background: #fff; }
         .result-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        .result-table tr { height: 40px; border-bottom: 1px solid #f8f9fc; transition: 0.1s; }
-        .result-table tr:hover { background-color: #f1f4ff; }
+        .result-table tr { height: 40px; border-bottom: 1px solid #f7f8fb; transition: 0.1s; }
+        .result-table tr:hover { background-color: #eef1fa; }
         .result-table tr.checked { background-color: #fff9db !important; }
         .col-check { width: 50px; text-align: center; }
-        .col-num { width: 60px; text-align: center; color: #aaa; font-size: 13px; border-right: 1px solid #eee; }
+        .col-num { width: 60px; text-align: center; color: #6d7690; font-size: 13px; border-right: 1px solid #eee; }
         .col-text { padding-left: 20px; font-size: 14px; color: #333; }
 
         input[type="checkbox"] { cursor: pointer; width: 16px; height: 16px; }
-    </style>
+    @media (max-width: 600px) { body { padding: 12px; } .save-manager, .control-panel { padding: 16px; } .input-grid { grid-template-columns: 1fr; gap: 14px; } .slot-grid { flex-wrap: wrap; } .slot-box { flex: 1 1 45%; } .result-header { flex-wrap: wrap; gap: 8px; } }
+</style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 
 <div class="app-container">
+    <header class="tool-head"><h1><span class="mi" aria-hidden="true">join_inner</span>네이버 키워드 조합기</h1><p>지역·업체명·메뉴·의도 단어를 넣으면 섞어서 키워드 목록을 만듭니다. 입력 내용은 저장 1~5에 따로 보관됩니다.</p></header>
     <div class="save-manager">
-        <div class="save-header">📁 저장 List</div>
+        <div class="save-header">저장 List</div>
         <div id="slot-grid" class="slot-grid"></div>
     </div>
 
@@ -80,14 +83,14 @@
 
     <div class="control-panel">
         <div class="qty-row">추출 수량: <input type="number" id="limitCount" value="100" class="qty-input" oninput="autoSave()"></div>
-        <button class="btn-main" onclick="generate()">⚡ 키워드 조합 생성하기</button>
+        <button class="btn-main" onclick="generate()">키워드 조합 생성하기</button>
         <div id="gen-count" style="color:var(--primary); font-weight:bold; font-size: 14px;">조합 대기 중...</div>
     </div>
 
     <div class="result-section">
         <div class="result-header">
             <div>
-                <span>📋 생성 결과</span>
+                <span>생성 결과</span>
                 <span class="hint">(Shift+클릭: 범위 선택 / Ctrl+C: 선택항목 복사)</span>
             </div>
             <label style="font-size:13px; cursor:pointer; display:flex; align-items:center; gap:5px; font-weight:bold;">
@@ -247,7 +250,7 @@ function generate() {
             <td class="col-num">${i+1}</td>
             <td class="col-text">${esc(kw)}</td>
         </tr>`).join('');
-    document.getElementById('gen-count').innerText = `✨ ${generatedKeywords.length}개의 키워드가 생성되었습니다!`;
+    document.getElementById('gen-count').innerText = `${generatedKeywords.length}개의 키워드가 생성되었습니다!`;
     document.getElementById('all-check').checked = false;
 }
 

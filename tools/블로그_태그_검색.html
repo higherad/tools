@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Higher Ad | 블로그 태그 추출 도구</title>
+    <title>블로그 태그 검색</title>
     <style>
         /* [Higher Ad 브랜드 가이드 기반 스타일링] */
         .tool-container {
@@ -150,12 +150,14 @@
             color: #666;
             font-weight: 500;
         }
-    </style>
+    @media (max-width: 600px) { .tool-container { margin: 0; padding: 16px; } .input-group input { min-width: 0; } .btn-extract { padding: 14px 16px; } }
+</style>
+<link rel="stylesheet" href="../icons.css">
 </head>
 <body>
 
 <div class="tool-container">
-    <div class="header-title">🔍 블로그 태그 추출 도구</div>
+    <div class="header-title"><span class="mi" style="color:#03cf5d;font-size:26px" aria-hidden="true">sell</span>블로그 태그 검색</div>
     
     <div class="input-group">
         <input type="text" id="keyword" placeholder="분석할 키워드를 입력하세요" onkeypress="if(event.keyCode==13) runExtract()" lang="ko" inputmode="text">

@@ -16,547 +16,166 @@
 
   <title>HigherAd 도구 모음</title>
   <!-- 전체 아이콘 글꼴은 4MB라 쓰는 아이콘만 받음 — 새 아이콘을 쓰면 icon_names에 알파벳순으로 추가(빠지면 이름이 글자로 보임) -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=admin_panel_settings,alt_route,calendar_month,campaign,close,description,expand_less,expand_more,key,manage_accounts,manage_search,menu,menu_book,menu_open,more_horiz,payments,refresh,request_quote,sensors,store,storefront&display=block" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=add,admin_panel_settings,alt_route,assignment,build,calculate,calendar_month,cancel,close,currency_exchange,description,edit_note,fact_check,favorite,home,join_inner,key,link,local_shipping,manage_accounts,manage_search,menu,menu_book,merge,military_tech,more_horiz,payments,query_stats,refresh,request_quote,search,sell,sensors,settings,show_chart,store,storefront&display=block" />
+  <!-- 폰은 글꼴 용량(굵기당 0.8MB)이 커서 기본 글꼴 -->
+  <link rel="stylesheet" media="(min-width: 769px)" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
   <style>
     :root {
-      --primary-color: #16234f;
-      --primary-dark: #2a3d72;
-      --tint: #eef1f8;
-      --tint-border: #dde3ef;
-      --accent: #f2611c;
-      --border-color: #e2e6ee;
-      --text-main: #1a2033;
-      --text-sub: #6b7280;
-      --bg: #f3f5f9;
-      --shadow: 0 2px 12px rgba(22,35,79,0.07);
-      --teal: #0f9d8f;
-      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+      --navy: #16234f; --navy2: #24346b; --navy3: #30438a; --ink: #141a2e; --sub: #5f6880; --line: #e4e7ef;
+      --hover: #f4f5f9; --icon: #5669a8; --accent: #f2611c;
     }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    
+    * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Pretendard', Arial, sans-serif;
-      margin: 0; padding: 0;
-      display: none; flex-direction: column; height: 100vh; overflow: hidden;
-      color: var(--text-main); background: var(--bg);
+      margin: 0; display: none; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
+      font: 14px/1.5 Pretendard, system-ui, sans-serif; color: var(--ink); background: #fff;
     }
     body.auth-ok { display: flex; }
+    button { font: inherit; color: inherit; border: 0; padding: 0; background: none; cursor: pointer; text-align: left; }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    h2, h3 { margin: 0; line-height: 1.3; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    /* 글꼴이 오기 전 아이콘 이름 길이만큼 칸이 벌어지지 않게 폭 고정 */
+    .material-symbols-outlined { width: 1em; overflow: hidden; flex-shrink: 0; font-size: 20px; }
+    .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .none { color: var(--sub); padding: 10px 0; }
 
-    .status-strip {
-      height: 34px; flex-shrink: 0; background: var(--primary-color); color: #c7d0ea;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 16px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.03em;
-    }
-    .status-strip .left, .status-strip .right { display: flex; align-items: center; gap: 14px; }
-    .status-strip .divider { width: 1px; height: 14px; background: rgba(255,255,255,0.18); }
-    .status-strip .notice-wrap { height: 14px; overflow: hidden; position: relative; }
-    .status-strip .notice { color: #a9b3d6; display: block; transition: transform .4s ease, opacity .4s ease; }
-    .status-strip .footer-btn {
-      background: transparent; border-color: rgba(255,255,255,0.25); color: #c7d0ea;
-    }
-    .status-strip .footer-btn:hover { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.4); }
-
-    .shell { flex: 1; display: flex; overflow: hidden; min-height: 0; }
-
-    #sidebar {
-      width: 220px; min-width: 220px;
-      background: #fff;
-      border-right: 1px solid var(--border-color);
-      display: flex; flex-direction: column;
-      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 20;
-    }
-    #sidebar.collapsed { width: 60px; min-width: 60px; }
-
-    .sidebar-header {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border-color);
-      display: flex; align-items: center; gap: 8px;
-      height: 45px; overflow: hidden;
-      background: var(--tint);
-    }
-    #sidebar.collapsed .sidebar-header { justify-content: center; padding: 12px 0; }
-    #sidebar.collapsed .pc-toggle-btn { margin-left: 0; }
-
-    .home-btn, .macro-btn {
-      display: flex; align-items: center; justify-content: center;
-      padding: 4px 10px; height: 26px;
-      border-radius: 5px; border: 1px solid var(--tint-border);
-      background: transparent; color: var(--text-sub); cursor: pointer;
-      transition: all 0.2s; flex-shrink: 0;
-      font-size: 10.5px; font-weight: 800; letter-spacing: 0.8px;
-    }
-    .home-btn:hover { background: var(--tint); color: var(--primary-color); border-color: var(--primary-color); }
-    .home-btn.active { background: var(--tint); color: var(--primary-color); border-color: var(--primary-color); }
-
-    .macro-btn { border-color: #2c3454; color: #4b5578; }
-    .macro-btn:hover { background: #11162a; color: #aab2d1; border-color: #4b5578; }
-    .macro-btn.active { background: #11162a; color: #00e676; border-color: #00e676; }
-
-    #sidebar.collapsed .home-btn, #sidebar.collapsed .macro-btn { display: none; }
-
-    body.macro-mode .home-btn { color: #2c3454; border-color: #232a45; }
-    body.macro-mode .home-btn:hover { background: #181e38; color: #aab2d1; border-color: #4b5578; }
-    body.macro-mode .home-btn.active { background: #181e38; color: #00e676; border-color: #00e676; }
-
-    /* 매크로 모드 */
-    #macroToolsArea { display: none; }
-    body.macro-mode #normalToolsArea { display: none; }
-    body.macro-mode #macroToolsArea { display: block; }
-    body.macro-mode #sidebar { background: #11162a; border-right-color: #232a45; }
-    body.macro-mode .sidebar-header { background: #0d1122; border-bottom-color: #232a45; }
-    body.macro-mode .section-title { color: #fff; }
-    body.macro-mode .section:empty::before { color: #4b5578; }
-    body.macro-mode .tool-button { color: #aab2d1; }
-    body.macro-mode .tool-button:hover { background: #181e38; color: #fff; border-left-color: transparent; }
-    body.macro-mode .tool-button.active { background: #181e38; color: #fff; border-left-color: #6b7699; }
-    body.macro-mode .page-footer { background: #0d1122; border-top-color: #232a45; }
-    body.macro-mode .display-user { color: #c7d0ea; }
-    body.macro-mode .page-footer .footer-btn { background: #181e38; border-color: #2c3454; color: #9aa3c9; }
-    body.macro-mode .page-footer .footer-btn:hover { background: #2c3454; color: #fff; border-color: #6b7699; }
-    body.macro-mode .pc-toggle-btn { color: #6b7699; }
-    body.macro-mode .pc-toggle-btn:hover { background: #181e38; color: #aab2d1; }
-    body.macro-mode #content { background: #0d1122; }
-    body.macro-mode #welcome { background: #0d1122; }
-    body.macro-mode #toggleMenuBtn { background: #0d1122; border-top-color: #232a45; color: #6b7699; }
-    body.macro-mode #tabBar { background: #11162a; border-bottom-color: #232a45; }
-    body.macro-mode .tab { color: #aab2d1; font-weight: 500; }
-    body.macro-mode .tab:hover { background: #181e38; color: #fff; border-color: #2c3454; }
-    body.macro-mode .tab.active { background: #181e38; color: #00e676; border-color: #00e676; box-shadow: 0 2px 8px rgba(0,230,118,0.15); }
-    body.macro-mode .tab .close-tab { color: #4b5578; }
-    body.macro-mode .tab:hover .close-tab { color: #8b96b8; }
-    body.macro-mode .tab.active .close-tab { color: rgba(0,230,118,0.5); }
-    body.macro-mode .tab.active .close-tab:hover { color: #00e676; }
-    body.macro-mode #tabOverflowBtn { border-color: #2c3454; color: #4b5578; }
-    body.macro-mode #tabOverflowBtn:hover { background: #181e38; color: #aab2d1; border-color: #4b5578; }
-    body.macro-mode #tabOverflowMenu { background: #11162a; border-color: #232a45; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
-    body.macro-mode .overflow-item { color: #8b96b8; }
-    body.macro-mode .overflow-item:hover { background: #181e38; color: #00e676; }
-    body.macro-mode .overflow-item-close { color: #4b5578; }
-    body.macro-mode .overflow-item:hover .overflow-item-close { color: #6b7699; }
-
-    /* 매크로 모드 — 일반 welcome 콘텐츠 숨김 */
-    body.macro-mode .welcome-inner { display: none; }
-
-    /* 매크로 스크린 — 터미널/코드창 */
-    #macroScreen {
-      display: none;
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      background: #0d0d0d;
-      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
-      color: #00e676; font-size: 13px; line-height: 1.7;
-      overflow: hidden; flex-direction: column;
-    }
-    body.macro-mode #macroScreen { display: flex; }
-
-    .macro-titlebar {
-      display: flex; align-items: center; gap: 8px;
-      padding: 8px 16px; background: #161616;
-      border-bottom: 1px solid #1e1e1e; flex-shrink: 0;
-    }
-    .macro-dot { width: 12px; height: 12px; border-radius: 50%; }
-    .macro-dot.r { background: #ff5f57; }
-    .macro-dot.y { background: #febc2e; }
-    .macro-dot.g { background: #28c840; }
-    .macro-titlebar span { color: #555; font-size: 11px; margin-left: 8px; letter-spacing: 0.5px; }
-
-    .macro-body {
-      flex: 1; display: flex; overflow: hidden;
-    }
-    .macro-gutter {
-      width: 44px; background: #111; border-right: 1px solid #1e1e1e;
-      display: flex; flex-direction: column; align-items: flex-end;
-      padding: 14px 10px 14px 0; color: #2e2e2e; font-size: 12px;
-      user-select: none; flex-shrink: 0; overflow: hidden;
-    }
-    .macro-gutter span { line-height: 1.7; display: block; }
-
-    .macro-code {
-      flex: 1; padding: 14px 20px; overflow-y: auto;
-      scrollbar-width: thin; scrollbar-color: #1e1e1e transparent;
-    }
-    .macro-code::-webkit-scrollbar { width: 4px; }
-    .macro-code::-webkit-scrollbar-thumb { background: #1e1e1e; border-radius: 4px; }
-
-    .mc-line { white-space: pre; }
-    .mc-kw  { color: #bb86fc; }
-    .mc-fn  { color: #82aaff; }
-    .mc-str { color: #c3e88d; }
-    .mc-cmt { color: #3a3a3a; font-style: italic; }
-    .mc-op  { color: #89ddff; }
-    .mc-var { color: #eeffff; }
-    .mc-dim { color: #2a2a2a; }
-
-    .macro-cursor {
-      display: inline-block; width: 8px; height: 14px;
-      background: #00e676; vertical-align: middle;
-      animation: blink 1.1s step-end infinite;
-      margin-left: 2px;
-    }
-    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
-
-    .macro-statusbar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 3px 14px; background: #00e676; color: #000;
-      font-size: 11px; font-weight: 700; letter-spacing: 0.3px; flex-shrink: 0;
-    }
-    .macro-statusbar .sb-right { display: flex; gap: 16px; opacity: 0.7; }
-
-    .pc-toggle-btn {
-      background: none; border: none; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      color: var(--text-sub); padding: 4px; border-radius: 4px; flex-shrink: 0;
-      margin-left: auto;
-    }
-    .pc-toggle-btn:hover { background: var(--tint); color: var(--primary-color); }
-
-    .scroll-area { flex-grow: 1; overflow-y: auto; padding: 12px 0; }
-    #sidebar.collapsed .scroll-area { padding: 12px 0; }
-
-    .section-title {
-      padding: 0 16px;
-      margin: 16px 0 4px;
-      font-size: 10px; font-weight: 700;
-      color: var(--text-sub); letter-spacing: 1px;
-      text-transform: uppercase; user-select: none; white-space: nowrap;
-    }
-    #sidebar.collapsed .section-title { display: none; }
-
-    .section { display: flex; flex-direction: column; min-height: 30px; }
-    .section:empty::before {
-      content: "항목을 끌어다 놓으세요";
-      display: block; font-size: 11px; color: #bbb; text-align: center;
-      padding: 12px 16px;
-    }
-    #sidebar.collapsed .section:empty::before { content: ""; }
-
-    .tool-button {
-      display: flex; align-items: center;
-      padding: 10px 20px; font-size: 13.5px; font-weight: 500;
-      cursor: pointer; background: transparent;
-      border: none; border-left: 3px solid transparent;
-      border-radius: 0;
-      transition: all 0.15s; white-space: nowrap; overflow: hidden;
-      color: var(--text-sub);
-    }
-    .tool-button:hover {
-      background: var(--tint);
-      color: var(--primary-color);
-      border-left-color: transparent;
-    }
-    .tool-button.active {
-      background: var(--tint);
-      color: var(--primary-color);
-      border-left-color: var(--primary-color);
-      font-weight: 700;
-    }
-
-    .tool-icon {
-      display: flex; align-items: center; justify-content: center;
-      min-width: 20px; font-size: 16px; flex-shrink: 0;
-    }
-    .tool-text { margin-left: 10px; flex: 1; overflow: hidden; text-overflow: ellipsis; }
-
-    #sidebar.collapsed .tool-button {
-      justify-content: center; padding: 10px 0;
-      border-left: none; width: 100%;
-    }
-    #sidebar.collapsed .tool-text { display: none; }
-    #sidebar.collapsed .tool-icon { margin: 0; font-size: 20px; }
-
-    #tabBar {
-      display: none; background: var(--tint);
-      border-bottom: 1px solid var(--tint-border);
-      overflow-x: auto; white-space: nowrap;
-      padding: 8px 12px; gap: 5px;
-      scrollbar-width: none; flex-shrink: 0;
-    }
+    /* ── 열린 도구 탭 ── */
+    #tabBar { display: none; flex-shrink: 0; align-items: center; gap: 4px; padding: 7px 12px; background: var(--navy); color: #c5cee8; overflow-x: auto; scrollbar-width: none; }
     #tabBar::-webkit-scrollbar { display: none; }
-
-    .tab {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 13px;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 20px;
-      font-size: 12.5px; font-weight: 500; color: var(--text-sub);
-      cursor: pointer; user-select: none;
-      transition: all 0.15s;
-    }
-    .tab:hover { background: var(--tint); color: var(--primary-color); border-color: var(--tint-border); }
-    .tab.active {
-      background: var(--primary-color);
-      color: #fff;
-      font-weight: 700;
-      border-color: var(--primary-color);
-      box-shadow: 0 2px 8px rgba(46,125,50,0.2);
-    }
-    .tab .close-tab { font-size: 14px; color: #bbb; }
-    .tab.active .close-tab { color: rgba(255,255,255,0.65); }
-    .tab .close-tab:hover { color: var(--primary-color); }
-    .tab.active .close-tab:hover { color: #fff; }
-    .tab.tab-overflow { display: none !important; }
-
-    #tabOverflowBtn {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 5px 10px; flex-shrink: 0;
-      background: transparent; border: 1px solid var(--tint-border);
-      border-radius: 20px; font-size: 12px; font-weight: 600;
-      color: var(--text-sub); cursor: pointer;
-      transition: all 0.15s; user-select: none; white-space: nowrap;
-    }
-    #tabOverflowBtn:hover { background: var(--tint); color: var(--primary-color); border-color: var(--primary-color); }
-
-    #tabOverflowMenu {
-      position: fixed; background: #fff;
-      border: 1px solid var(--tint-border); border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(46,125,50,0.13);
-      z-index: 200; min-width: 180px; overflow: hidden;
-      display: none;
-    }
+    #menuBtn, .tab, #tabOverflowBtn { display: flex; align-items: center; gap: 7px; flex-shrink: 0; height: 34px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; user-select: none; }
+    #menuBtn { position: sticky; left: 0; z-index: 1; margin-right: 6px; color: #fff; background: var(--navy2); box-shadow: -12px 0 0 var(--navy), 6px 0 0 var(--navy); }
+    .tab { background: #1e2c5e; box-shadow: inset 0 0 0 1px #3a4b85; }
+    .tab.active { background: #fff; color: var(--navy); box-shadow: none; }
+    .close-tab { display: flex; padding: 5px; margin: 0 -7px 0 0; border-radius: 5px; }
+    .close-tab .material-symbols-outlined { font-size: 16px; }
+    .tab.tab-overflow { display: none; }
+    #tabOverflowMenu { position: fixed; display: none; z-index: 200; min-width: 200px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 10px 36px rgba(10, 18, 52, .3); }
     #tabOverflowMenu.open { display: block; }
-    .overflow-item {
-      display: flex; align-items: center;
-      padding: 9px 14px; font-size: 13px; color: var(--text-sub);
-      cursor: pointer; transition: background 0.1s; gap: 10px;
-    }
-    .overflow-item:hover { background: var(--tint); color: var(--primary-color); }
-    .overflow-item-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .overflow-item-close { font-size: 14px; color: #ccc; flex-shrink: 0; }
-    .overflow-item:hover .overflow-item-close { color: #bbb; }
+    .overflow-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-weight: 500; cursor: pointer; }
+    .overflow-item > span { flex: 1; }
 
-    #content {
-      flex-grow: 1; position: relative; background: var(--bg);
-      overflow: hidden; display: flex; flex-direction: column;
-    }
-    #iframeContainer { flex-grow: 1; position: relative; width: 100%; min-height: 0; overflow: hidden; }
-    #iframeContainer iframe { position: absolute; top:0; left:0; width:100%; height:100%; border: none; display: none; }
+    #iframeContainer { flex: 1; min-height: 0; position: relative; }
+    #iframeContainer iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: #fff; }
     #iframeContainer iframe.active { display: block; }
 
-    #welcome {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      display: flex; flex-direction: column; align-items: center;
-      overflow-y: auto;
-    }
-    .welcome-inner {
-      margin: auto;
-      display: flex; flex-direction: column; align-items: center; text-align: center;
-      padding: 40px 20px; width: 100%;
-    }
-    #welcome h2 { color: var(--primary-color); margin: 0 0 2px; font-size: 22px; }
+    /* ── 메인 ── */
+    #welcome { position: absolute; inset: 0; overflow-y: auto; }
+    .hero { background: var(--navy); color: #fff; padding: 18px max(32px, calc(50% - 660px)) 32px; }
+    .bar { display: flex; align-items: center; gap: 16px; font-size: 13px; color: #c5cee8; }
+    .logo { display: flex; align-items: center; gap: 7px; flex-shrink: 0; font-size: 16px; font-weight: 800; color: #fff; }
+    .logo .material-symbols-outlined { font-size: 22px; color: #ffa77c; }
+    .notice-wrap { flex: 1; overflow: hidden; }
+    .notice { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform .4s ease, opacity .4s ease; }
+    #strDate, #naverClock, .display-user { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+    #naverClock { font-weight: 700; color: #fff; }
+    .bar button { flex-shrink: 0; padding: 8px 0; font-weight: 600; }
+    .find { display: flex; align-items: center; gap: 12px; margin: 26px 0 16px; padding: 0 20px; height: 60px; border-radius: 14px; background: #fff; color: var(--ink); }
+    .find:focus-within { box-shadow: 0 0 0 4px var(--accent); }
+    .find input { flex: 1; border: 0; outline: 0; background: none; font: 500 18px Pretendard, system-ui, sans-serif; color: inherit; }
+    .find input::placeholder { color: #6d7690; }
+    .my-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 13px; color: #c5cee8; }
+    .my-top button { padding: 8px 12px; margin-right: -12px; border-radius: 8px; font-weight: 600; color: #fff; }
+    #my { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    #my > * { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 12px 16px; border-radius: 12px; background: var(--navy2); font-size: 15px; font-weight: 600; color: #fff; }
+    #my .material-symbols-outlined { font-size: 24px; color: #ffa77c; }
+    #my.edit > * { box-shadow: inset 0 0 0 2px #ffa77c; }
+    #my > .empty { background: none; box-shadow: inset 0 0 0 1px #6275b4; color: #c5cee8; }
+    .chg { margin-left: auto; flex-shrink: 0; font-size: 13px; color: #ffc9ae; }
 
-    .greet {
-      width: 100%; max-width: 620px; margin-bottom: 8px;
-      display: flex; align-items: flex-end; justify-content: space-between;
-      gap: 16px; text-align: left;
-    }
-    .console-clock {
-      background: var(--primary-color); color: #fff; border-radius: 12px;
-      padding: 8px 18px; display: flex; flex-direction: column; align-items: flex-end;
-      flex-shrink: 0;
-    }
-    .clock-lbl {
-      font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.15em;
-      color: #a9b3d6; display: flex; align-items: center; gap: 5px;
-    }
-    .live-dot {
-      width: 6px; height: 6px; border-radius: 50%; background: var(--teal);
-      box-shadow: 0 0 6px var(--teal); animation: pulse 2s ease-in-out infinite;
-    }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
-    #naverClock {
-      font-family: var(--font-mono); font-size: 24px; font-weight: 700;
-      letter-spacing: 0.03em; font-variant-numeric: tabular-nums;
-    }
+    .cols { display: grid; grid-template-columns: repeat(3, 218px) 1fr; gap: 28px; max-width: 1384px; margin: 0 auto; padding: 28px 32px 48px; }
+    .cols h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .row { display: flex; align-items: center; gap: 12px; width: calc(100% + 20px); margin: 0 -10px; padding: 9px 10px; border-radius: 9px; font-size: 15px; font-weight: 500; }
+    .row .material-symbols-outlined { color: var(--icon); }
+    .cols h3 { font-size: 12px; font-weight: 600; color: var(--sub); padding: 12px 0 2px; }
+    .cols h3:first-child { padding-top: 0; }
+    .tag { flex-shrink: 0; margin-left: -4px; padding: 2px 7px; border-radius: 6px; background: #c9430a; color: #fff; font-size: 11px; font-weight: 700; line-height: 1.5; }
+    .tag.new { background: #0b7a6f; }
 
-    /* ── 통합 섹션 박스 ── */
-    .quick-links {
-      margin-top: 8px; width: 100%; max-width: 620px; height: 100%;
-      background: #fff;
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      display: flex; flex-direction: column; justify-content: center;
-    }
-    .link-group { padding: 16px 16px 18px; }
+    .nb-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .nb-top h2 { margin: 0; flex: 1; }
+    #nbUpdatedTime { font-size: 12px; color: var(--sub); }
+    #nbRefreshBtn { display: flex; padding: 6px; margin: -6px; border-radius: 8px; }
+    #nbRefreshBtn:disabled { opacity: .5; }
+    #nbList { border-block: 1px solid var(--line); }
+    .nb-item { display: grid; grid-template-columns: 74px 1fr auto auto; align-items: center; gap: 8px; padding: 9px 4px; border-top: 1px solid var(--line); }
+    .nb-item:first-child { border-top: 0; }
+    .nb-item b { font-size: 12px; font-weight: 700; color: var(--sub); }
+    .nb-item .srch { color: #c9430a; }
+    .nb-item .smartplace { color: #1c8000; }
+    .nb-item .cafe { color: #8e24aa; }
+    .nb-item .blog { color: #0b7a6f; }
+    .nb-item .wwwpc { color: #2f5bd0; }
+    .nb-item i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .nb-item time { grid-column: 4; font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+    #leaveBtn { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 48px; margin-top: 14px; border-radius: 12px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 600; }
 
-    /* ── 분류 라벨 ── */
-    .group-label { margin-bottom: 12px; }
-    .group-eyebrow {
-      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em;
-      color: var(--text-sub); text-transform: uppercase;
-      margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
-    }
-    .group-eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--tint-border); }
+    /* ── 팝업 ── */
+    dialog { width: min(520px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 16px; color: var(--ink); overflow: hidden; box-shadow: 0 24px 70px rgba(10, 18, 52, .4); }
+    dialog[open] { display: flex; flex-direction: column; }
+    dialog::backdrop { background: rgba(11, 20, 51, .65); }
+    .dlg-top { display: flex; align-items: center; flex-shrink: 0; padding: 14px 14px 12px 20px; }
+    .dlg-top h2 { flex: 1; font-size: 18px; font-weight: 700; }
+    .dlg-top button { display: flex; padding: 10px; border-radius: 8px; }
+    dialog input { width: 100%; height: 44px; padding: 0 14px; border: 1px solid #c9cfde; border-radius: 10px; background: #fff; font: 500 16px Pretendard, system-ui, sans-serif; color: inherit; }
+    #pickDlg { height: 680px; }
+    #pickList { flex: 1; min-height: 120px; overflow-y: auto; padding: 8px 20px; }
+    #pickList h3 { font-size: 12px; font-weight: 600; color: var(--sub); padding: 10px 0 4px; }
+    #pickList small { flex-shrink: 0; margin-left: auto; font-size: 12px; color: var(--sub); }
+    #ownForm { flex-shrink: 0; display: grid; gap: 8px; padding: 14px 20px 18px; border-top: 1px solid var(--line); }
+    #ownForm div { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 8px; }
+    #ownForm button { min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--navy); color: #fff; font-weight: 600; text-align: center; }
+    #ownErr { margin: 0; font-size: 13px; font-weight: 500; color: #b3261e; }
+    #ownErr:empty { display: none; }
 
-    /* ── 카드 그리드 ── */
-    .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-    .card-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
-
-    /* ── 링크 카드 ── */
-    .link-card {
-      position: relative;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 13px 8px; background: #fff;
-      border: 1px solid var(--border-color); border-radius: 12px;
-      text-decoration: none; color: var(--text-sub);
-      transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(22,35,79,0.04);
-      aspect-ratio: 2 / 1.1; gap: 6px; font-size: 12.5px; font-weight: 600;
-    }
-    .link-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 16px rgba(22,35,79,0.10);
-      background: var(--tint);
-      border-color: var(--tint-border);
-    }
-    /* 글꼴이 오기 전 아이콘 이름 길이만큼 칸이 벌어지지 않게 폭 고정 */
-    .material-symbols-outlined { width: 1em; overflow: hidden; flex-shrink: 0; }
-    .link-card .material-symbols-outlined { font-size: 20px; color: var(--primary-dark); }
-
-    /* ── NEW / UPDATE 배지 ── */
-    .badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 8px; height: 8px; border-radius: 50%;
-      flex-shrink: 0; vertical-align: middle; font-size: 0;
-    }
-    .badge.new    { background: var(--accent); }
-    .badge.update { background: var(--teal); }
-
-    /* 사이드바 버튼 끝 배지 */
-    .tool-button .badge { margin-left: auto; }
-    #sidebar.collapsed .tool-button .badge { display: none; }
-
-    /* 카드 코너 배지 */
-    .link-card .badge {
-      position: absolute; top: 8px; left: 9px;
-      width: auto; height: auto; border-radius: 4px;
-      font-size: 8.5px; font-weight: 700; color: #fff;
-      padding: 2px 6px; letter-spacing: 0.3px;
-    }
-
-    /* ── 좌(환영합니다+도구) / 우(네이버 공지) 가로 배치 ──
-       그리드 행을 명시적으로 나눠서, 오른쪽 칼럼의 notice-board가 왼쪽 칼럼의
-       quick-links와 "같은 행"에서 시작하도록 한다(높이를 손으로 맞출 필요 없음). */
-    .main-cols {
-      display: grid; grid-template-columns: minmax(0,620px) minmax(0,620px);
-      column-gap: 18px; row-gap: 8px; width: 100%; max-width: 1260px; justify-content: center;
-    }
-    .main-cols > .greet { grid-column: 1; grid-row: 1; margin-bottom: 0; }
-    .main-cols > .quick-links { grid-column: 1; grid-row: 2; margin-top: 0; }
-    .main-cols > .notice-board { grid-column: 2; grid-row: 2; }
-    .main-cols > .leave-board { grid-column: 1 / -1; grid-row: 3; margin-top: 10px; height: auto; }
-    @media (max-width: 1300px) {
-      .main-cols { grid-template-columns: minmax(0,620px); justify-items: center; }
-      /* 세로로 쌓이면 "퀵링크와 같은 높이"라는 기준 자체가 없어지므로 고정 높이로 되돌림 */
-      .main-cols > .notice-board { grid-column: 1; grid-row: 3; height: auto; }
-      .main-cols > .leave-board { grid-row: 4; }
-      .nb-list { max-height: 320px; }
-    }
-
-    /* ── 네이버 공지 모아보기 ── */
-    .notice-board {
-      width: 100%; height: 100%; background: #fff;
-      border: 1px solid var(--border-color); border-radius: 16px; box-shadow: var(--shadow);
-      overflow: hidden; text-align: left;
-      display: flex; flex-direction: column;
-    }
-    .nb-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px 12px; border-bottom: 1px solid var(--tint-border); }
-    .nb-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .nb-title-wrap .material-symbols-outlined { font-size: 19px; color: var(--primary-color); flex-shrink: 0; }
-    .nb-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
-    .nb-sub { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
-    .nb-head-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .nb-updated { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-sub); white-space: nowrap; }
-
-    /* 카드 전체 높이(퀵링크 칼럼과 같은 높이로 그리드가 늘려줌)를 리스트가 꽉 채우도록
-       flex:1 — min-height:0 없으면 flex 아이템이 콘텐츠만큼 넘쳐서 overflow-y가 안 먹음. */
-    .nb-list { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
-    .nb-empty { padding: 24px 18px; font-size: 12.5px; color: var(--text-sub); text-align: center; }
-    .nb-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 9px 18px; text-decoration: none; color: inherit;
-      border-bottom: 1px solid #f2f4f8; transition: background 0.15s;
-    }
-    .nb-item:last-child { border-bottom: none; }
-    .nb-item:hover { background: var(--tint); }
-
-    .nb-src {
-      flex-shrink: 0; font-size: 10.5px; font-weight: 700; padding: 3px 8px;
-      border-radius: 5px; letter-spacing: 0.2px; white-space: nowrap;
-    }
-    .nb-src.srch { color: var(--accent); background: rgba(242,97,28,0.1); }
-    .nb-src.blog     { color: var(--teal);   background: rgba(15,157,143,0.1); }
-    .nb-src.wwwpc    { color: var(--primary-color); background: rgba(22,35,79,0.08); }
-    .nb-src.smartplace { color: #2db400; background: rgba(45,180,0,0.1); }
-    .nb-src.cafe     { color: #8e24aa; background: rgba(142,36,170,0.1); }
-    .nb-src.help     { color: #5c6bc0; background: rgba(92,107,192,0.1); }
-
-    .nb-title-text { flex: 1; min-width: 0; font-size: 13px; color: var(--text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .nb-new { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
-    .nb-date { flex-shrink: 0; font-family: var(--font-mono); font-size: 11px; color: var(--text-sub); }
-
-    .nb-refresh-btn {
-      display: flex; align-items: center; justify-content: center;
-      width: 24px; height: 24px; padding: 0; border-radius: 6px;
-      border: 1px solid var(--tint-border); background: #fff; color: var(--text-sub);
-      cursor: pointer; transition: all 0.15s;
-    }
-    .nb-refresh-btn:hover { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
-    .nb-refresh-btn:disabled { opacity: 0.6; cursor: default; }
-    .nb-refresh-btn .material-symbols-outlined { font-size: 15px; }
-    .nb-refresh-btn.spinning .material-symbols-outlined { animation: nb-spin 0.6s linear; }
-    @keyframes nb-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-    @media (max-width: 480px) {
-      .nb-title-text { font-size: 12.5px; }
-      .nb-src { font-size: 9.5px; padding: 2px 6px; }
-    }
+    /* ── 메뉴판 (도구를 보는 중에 여는 전체 메뉴) ── */
+    #menuDlg { width: min(780px, calc(100vw - 24px)); margin: 54px auto auto 12px; max-height: calc(100dvh - 66px); }
+    #menuDlg:focus-visible { outline: 0; }
+    .menu-top { display: flex; gap: 8px; flex-shrink: 0; padding: 16px 20px 0; }
+    #homeBtn { display: flex; align-items: center; gap: 7px; flex-shrink: 0; height: 44px; padding: 0 16px; border-radius: 10px; background: var(--navy); color: #fff; font-weight: 600; }
+    #menuDlg .cols { grid-template-columns: repeat(3, 1fr); gap: 28px; width: 100%; margin: 0; padding: 18px 20px 20px; overflow-y: auto; }
+    #menuDlg .row { padding-block: 7px; }
+    .row.on { background: #e8ecf8; font-weight: 700; }
 
     /* ── 연차 캘린더 (노션 게시 페이지) — 노션 자체 좌우 여백·제목을 바깥으로 밀어 잘라냄 ── */
+    #leaveDlg { width: min(1080px, calc(100vw - 24px)); }
+    .leave-scroll { overflow-y: auto; border-top: 1px solid var(--line); }
     /* 높이 = 머리글 73 + 6주 × 124 → 어느 달이든 한 달이 다 들어감 */
-    .leave-frame { position: relative; height: 817px; overflow: hidden; }
+    #leaveFrame { position: relative; height: 817px; overflow: hidden; }
     /* 투명 덮개: 노션 안쪽 무한 스크롤을 막음. 오른쪽 위 달 이동 버튼 자리만 뚫음 */
-    .leave-frame::after { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, calc(100% - 110px) 0, calc(100% - 110px) 44px, 100% 44px, 100% 100%, 0 100%); }
-    #iframeContainer .leave-frame iframe { display: block; top: -215px; left: -92px; width: calc(100% + 184px); height: calc(100% + 215px); border: 0; }
+    #leaveFrame::after { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, calc(100% - 110px) 0, calc(100% - 110px) 44px, 100% 44px, 100% 100%, 0 100%); }
+    #leaveFrame iframe { position: absolute; top: -215px; left: -92px; width: calc(100% + 184px); height: calc(100% + 215px); border: 0; }
+    #leaveFrame .none { padding: 24px; text-align: center; }
 
-    .page-footer {
-      display: none; align-self: stretch; align-items: center; justify-content: flex-end;
-      gap: 10px; margin-top: 28px; padding: 12px 4px 0; border-top: 1px solid var(--border-color);
-      font-size: 11px; color: var(--text-sub);
+    @media (hover: hover) {
+      .row:hover, .nb-item:hover, .dlg-top button:hover, #nbRefreshBtn:hover, .overflow-item:hover { background: var(--hover); }
+      #my > *:hover, #leaveBtn:hover, #ownForm button:hover, #menuBtn:hover, #homeBtn:hover, .tab:not(.active):hover, #tabOverflowBtn:hover { background: var(--navy3); }
+      .my-top button:hover { background: var(--navy2); }
+      .bar button:hover { color: #fff; }
+      .close-tab:hover { background: rgba(120, 135, 180, .3); }
     }
-    .footer-btn {
-      font-size: 11px; padding: 5px 10px; cursor: pointer;
-      background: var(--tint); border: 1px solid var(--tint-border);
-      border-radius: 6px; color: var(--text-sub); transition: all 0.15s;
-    }
-    .footer-btn:hover { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
-
-    #toggleMenuBtn {
-      display: none; width: 100%; padding: 6px;
-      background: var(--tint); border: none;
-      border-top: 1px solid var(--tint-border);
-      cursor: pointer; align-items: center; justify-content: center;
-      color: var(--primary-color);
-    }
-
+    @media (max-width: 1100px) { .cols { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 768px) {
-      .shell { flex-direction: column; }
-      #sidebar { width: 100%; min-width: 100%; height: 40%; border-right: none; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
-      #sidebar.collapsed { height: auto !important; width: 100% !important; }
-      #sidebar.collapsed .scroll-area, #sidebar.collapsed .sidebar-header { display: none; }
-      #toggleMenuBtn { display: flex; }
-      .status-strip .right { display: none; }
-      .page-footer { display: flex; }
-      .pc-toggle-btn { display: none; }
-      #content { height: 100%; flex-grow: 1; padding-top: 0; }
-      #tabBar { display: none !important; }
-      .card-grid, .card-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
-      .link-card { aspect-ratio: auto; min-height: 60px; padding: 8px 5px; font-size: 11px; font-weight: 600; }
-      .link-card .material-symbols-outlined { font-size: 18px; }
+      .hero { padding: 14px 16px 22px; }
+      .bar { flex-wrap: wrap; gap: 4px 14px; }
+      .logo { flex: 1; }
+      #strDate, #naverClock { display: none; }
+      .notice-wrap { order: 9; flex-basis: 100%; }
+      .find { margin: 14px 0 10px; height: 52px; padding: 0 16px; }
+      .find input { font-size: 16px; }
+      #my { grid-template-columns: 1fr 1fr; gap: 8px; }
+      #my > * { gap: 9px; padding: 10px 12px; font-size: 14px; line-height: 1.35; }
+      #my .cut { white-space: normal; word-break: keep-all; }
+      #my .chg { display: none; }
+      .cols { grid-template-columns: 1fr; gap: 26px; padding: 22px 16px 40px; }
+      .row { padding-block: 11px; }
+      .cols > .nomatch { display: none; }
+      #menuDlg .cols { grid-template-columns: 1fr; gap: 20px; }
+      #menuDlg .row { padding-block: 10px; }
     }
+    @media (max-width: 560px) { #ownForm div { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .notice { transition: none; } }
   </style>
 </head>
 <body>
@@ -571,255 +190,479 @@
     }
   </script>
 
-  <div class="status-strip">
-    <div class="left">
-      <span id="strDate"></span>
-      <div class="divider"></div>
-      <!-- 공지 문구: NOTICES 배열 맨 아래에 { date, text } 한 줄만 추가하면 됩니다 (7일간 자동 순환 노출) -->
-      <div class="notice-wrap"><span class="notice" id="noticeText"></span></div>
-    </div>
-    <div class="right">
-      <span class="display-user"></span>
-      <button class="footer-btn" onclick="handleLogout()">로그아웃</button>
-    </div>
-  </div>
+  <nav id="tabBar" aria-label="열린 도구">
+    <button id="menuBtn" aria-haspopup="dialog"><span class="material-symbols-outlined" aria-hidden="true">menu</span>메뉴</button>
+  </nav>
 
-  <div class="shell">
-  <div id="sidebar">
-    <div class="sidebar-header">
-      <button class="home-btn active" title="홈으로" onclick="goHomeMode()">HOME</button>
-      <button class="macro-btn" title="매크로" onclick="goMacroMode()">MACRO</button>
-      <button class="pc-toggle-btn" onclick="toggleSidebar()" title="사이드바 토글">
-        <span id="pcToggleIcon" class="material-symbols-outlined">menu_open</span>
-      </button>
-    </div>
-    <div class="scroll-area">
-      <div id="normalToolsArea">
-        <div class="section-title">⭐ 자주 쓰는 도구</div>
-        <div id="favTools" class="section"></div>
-        <div class="section-title">🛠 사용 중</div>
-        <div id="activeTools" class="section"></div>
-        <div class="section-title">📦 미사용</div>
-        <div id="inactiveTools" class="section"></div>
-      </div>
-      <div id="macroToolsArea">
-        <div class="section-title">⚡ 매크로</div>
-        <div id="macroTools" class="section"></div>
-      </div>
-    </div>
-    <button id="toggleMenuBtn" onclick="toggleSidebar()">
-      <span id="toggleIcon" class="material-symbols-outlined">expand_less</span>
-    </button>
-  </div>
-
-  <div id="content">
-    <div id="loader"><div class="spinner"></div></div>
-    <div id="tabBar"></div>
-    <div id="iframeContainer">
-      <div id="welcome">
-
-        <!-- 매크로 모드 코딩창 -->
-        <div id="macroScreen">
-          <div class="macro-titlebar">
-            <div class="macro-dot r"></div>
-            <div class="macro-dot y"></div>
-            <div class="macro-dot g"></div>
-            <span>macro / index.js — HigherAD</span>
-          </div>
-          <div class="macro-body">
-            <div class="macro-gutter" id="macroGutter"></div>
-            <div class="macro-code" id="macroCodeArea"></div>
-          </div>
-          <div class="macro-statusbar">
-            <span>⚡ MACRO MODE</span>
-            <div class="sb-right">
-              <span>JavaScript</span>
-              <span>UTF-8</span>
-              <span id="macroClockSb">00:00:00</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="welcome-inner">
-        <div class="main-cols">
-        <div class="greet">
-          <h2>🍀 환영합니다!</h2>
-          <div class="console-clock">
-            <div class="clock-lbl"><span class="live-dot"></span>SEOUL · LIVE</div>
-            <div id="naverClock">00:00:00</div>
-          </div>
-        </div>
-
-        <div class="quick-links">
-
-          <!-- ① 하이어애드 -->
-          <div class="link-group">
-            <div class="group-label">
-              <div class="group-eyebrow">HigherAD</div>
-            </div>
-            <div class="card-grid cols-4">
-              <a href="https://www.notion.so/HigherAd-Lab-24d5c6b1d0d68034a68afd3e96f80255" target="_blank" rel="noopener noreferrer" class="link-card notion">
-                <span class="material-symbols-outlined">description</span><span>하이어애드 노션</span>
-              </a>
-              <a href="https://higherad.kro.kr/" target="_blank" rel="noopener noreferrer" class="link-card admin">
-                <span class="material-symbols-outlined">admin_panel_settings</span><span>하이어애드 어드민</span>
-              </a>
-              <a href="https://docs.google.com/spreadsheets/d/1W7d-IIyj2ecSrVZ8m6Vd7-_oY1SAWU1U6wNkrQFpJjQ/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="link-card sheet">
-                <span class="material-symbols-outlined">key</span><span>플레이스 키워드</span>
-              </a>
-              <a href="https://docs.google.com/spreadsheets/d/1wyDZfLNsWUgajQEPibjw8Iun9nRnecmDGwJ3cxvVEhA/edit" target="_blank" rel="noopener noreferrer" class="link-card sheet" data-stats="guide">
-                <span class="material-symbols-outlined">menu_book</span><span>플레이스 가이드</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- ② 순위 & 통계 -->
-          <div class="link-group">
-            <div class="group-label">
-              <div class="group-eyebrow">Ranking &amp; Stats</div>
-            </div>
-            <div class="card-grid cols-4">
-              <a href="https://docs.google.com/spreadsheets/d/1sN2qmhPqctyqEA4NWg1ZsvlYZfmfquoz5MuOK1n4ccg/edit" target="_blank" rel="noopener noreferrer" class="link-card sheet">
-                <span class="material-symbols-outlined">payments</span><span>🧮 지사 단가표</span>
-              </a>
-              <a href="https://docs.google.com/spreadsheets/d/1NXMkCyzpmrw1TBx4RFsvUouXGRTkP-jy-wvd-YYiIgA/edit" target="_blank" rel="noopener noreferrer" class="link-card sheet">
-                <span class="material-symbols-outlined">request_quote</span><span>🧮 영업점 단가표</span>
-              </a>
-              <a href="https://docs.google.com/spreadsheets/d/1zUjR04Cr__GxpWi2rVUsfF9sdTYhRxUXN2IZir8MMmU/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="link-card new-stat" data-stats="hireward">
-                <span class="material-symbols-outlined">sensors</span><span>📡 Hi 리워드 통계</span>
-              </a>
-              <a href="https://docs.google.com/spreadsheets/d/1DdsC5VElC7b8DmO7k5oZKdtsYnkBC0lNYQHE1smTiU8/edit?gid=1701564960#gid=1701564960" target="_blank" rel="noopener noreferrer" class="link-card sheet" data-pipeline="ranking">
-                <span class="material-symbols-outlined">manage_search</span><span>🔍 자동완성</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- ③ 비즈핏 -->
-          <div class="link-group">
-            <div class="group-label">
-              <div class="group-eyebrow">Bizfit</div>
-            </div>
-            <div class="card-grid cols-4">
-              <a href="https://admin.bizfit.kr/v1/admin/index.php" target="_blank" rel="noopener noreferrer" class="link-card admin">
-                <span class="material-symbols-outlined">manage_accounts</span><span>비즈핏 어드민</span>
-              </a>
-              <a href="https://admin.smart-redirect.com/" target="_blank" rel="noopener noreferrer" class="link-card admin">
-                <span class="material-symbols-outlined">alt_route</span><span>SR 어드민</span>
-              </a>
-              <a href="https://bizfit.co.kr/bfnew/partners/account/view/login.html" target="_blank" rel="noopener noreferrer" class="link-card partner">
-                <span class="material-symbols-outlined">storefront</span><span>지사 페이지</span>
-              </a>
-              <a href="http://higherad.co.kr/bfnew/partners/account/view/login.html" target="_blank" rel="noopener noreferrer" class="link-card partner">
-                <span class="material-symbols-outlined">store</span><span>광고주 페이지</span>
-              </a>
-            </div>
-          </div>
-
-        </div>
-
-        <div class="notice-board">
-          <div class="nb-head">
-            <div class="nb-title-wrap">
-              <span class="material-symbols-outlined">campaign</span>
-              <div>
-                <div class="nb-title">네이버 공지 모아보기</div>
-                <div class="nb-sub">네이버 메인 · 플레이스 · 검색광고 · 블로그 · 카페 · 고객센터 자동 수집</div>
-              </div>
-            </div>
-            <div class="nb-head-right">
-              <span class="nb-updated" id="nbUpdatedTime">–</span>
-              <button class="nb-refresh-btn" id="nbRefreshBtn" title="새로고침" onclick="refreshNaverNotices()">
-                <span class="material-symbols-outlined">refresh</span>
-              </button>
-            </div>
-          </div>
-          <div class="nb-list" id="nbList">
-            <div class="nb-empty">불러오는 중…</div>
-          </div>
-        </div>
-
-        <div class="notice-board leave-board">
-          <div class="nb-head">
-            <div class="nb-title-wrap">
-              <span class="material-symbols-outlined">calendar_month</span>
-              <div class="nb-title">연차 캘린더</div>
-            </div>
-          </div>
-          <div class="leave-frame" id="leaveFrame">
-            <div class="nb-empty">불러오는 중…</div>
-          </div>
-        </div>
-
-        </div><!-- /.main-cols -->
-
-        <div class="page-footer">
+  <div id="iframeContainer">
+    <div id="welcome">
+      <header class="hero">
+        <div class="bar">
+          <span class="logo"><span class="material-symbols-outlined" aria-hidden="true">settings</span>하이어애드 도구모음</span>
+          <!-- 공지 문구: NOTICES 배열 맨 아래에 { date, text } 한 줄만 추가하면 됩니다 (7일간 자동 순환 노출) -->
+          <div class="notice-wrap"><span class="notice" id="noticeText"></span></div>
+          <span id="strDate"></span>
+          <span id="naverClock"></span>
           <span class="display-user"></span>
-          <button class="footer-btn" onclick="handleLogout()">로그아웃</button>
+          <button onclick="handleLogout()">로그아웃</button>
         </div>
-        </div><!-- /.welcome-inner -->
-      </div>
+        <label class="find">
+          <span class="material-symbols-outlined" aria-hidden="true">search</span>
+          <input id="q" type="search" autocomplete="off" aria-label="도구, 매크로, 바로가기 찾기" placeholder="이름으로 찾기">
+        </label>
+        <div class="my-top"><span>내 바로가기</span><button id="editBtn">바꾸기</button></div>
+        <div id="my"></div>
+      </header>
+
+      <main class="cols">
+        <section><h2>도구</h2><div id="toolList"></div></section>
+        <section><h2>매크로</h2><div id="macroList"></div></section>
+        <section><h2>바로가기</h2><div id="linkList"></div></section>
+        <section>
+          <div class="nb-top">
+            <h2>네이버 공지</h2>
+            <span id="nbUpdatedTime"></span>
+            <button id="nbRefreshBtn" aria-label="새로고침" title="새로고침" onclick="refreshNaverNotices()"><span class="material-symbols-outlined" aria-hidden="true">refresh</span></button>
+          </div>
+          <div id="nbList"><div class="none">불러오는 중…</div></div>
+          <button id="leaveBtn" onclick="openLeaveCalendar()"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>연차 캘린더</button>
+        </section>
+      </main>
     </div>
   </div>
-  </div><!-- /.shell -->
 
+  <dialog id="pickDlg" aria-labelledby="pickTitle">
+    <div class="dlg-top"><h2 id="pickTitle"></h2><button data-close aria-label="닫기"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div>
+    <div style="padding:0 20px"><input id="pickQ" autocomplete="off" aria-label="이름으로 찾기" placeholder="이름으로 찾기"></div>
+    <div id="pickList"></div>
+    <form id="ownForm" novalidate>
+      <h3>다른 사이트 넣기</h3>
+      <div><input id="ownName" aria-label="이름" placeholder="이름" maxlength="20" autocomplete="off"><input id="ownUrl" aria-label="사이트 주소" placeholder="사이트 주소" inputmode="url" autocomplete="off"><button>넣기</button></div>
+      <p id="ownErr" role="alert"></p>
+    </form>
+  </dialog>
+
+  <dialog id="menuDlg" aria-label="전체 메뉴" tabindex="-1">
+    <div class="menu-top"><button id="homeBtn"><span class="material-symbols-outlined" aria-hidden="true">home</span>홈</button><input id="menuQ" autocomplete="off" aria-label="이름으로 찾기" placeholder="이름으로 찾기"></div>
+    <div class="cols">
+      <section><h2>도구</h2><div id="menuTools"></div></section>
+      <section><h2>매크로</h2><div id="menuMacros"></div></section>
+      <section><h2>바로가기</h2><div id="menuLinks"></div></section>
+    </div>
+  </dialog>
+
+  <dialog id="leaveDlg" aria-labelledby="leaveTitle">
+    <div class="dlg-top"><h2 id="leaveTitle">연차 캘린더</h2><button data-close aria-label="닫기"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div>
+    <div class="leave-scroll"><div id="leaveFrame"></div></div>
+  </dialog>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const icon = (n) => `<span class="material-symbols-outlined" aria-hidden="true">${n}</span>`;
+    const isMobile = () => window.innerWidth <= 768;
+    const has = (name, q) => name.replace(/\s/g, '').toLowerCase().includes(q.replace(/\s/g, '').toLowerCase());
+
+    // ── 메뉴 ── 항목 = { id, name, icon, file(도구·매크로) 또는 url(바로가기), group, tag }
+    // 새 도구 아이콘은 여기에 추가 + head의 icon_names에도 추가(없으면 build)
+    const ICONS = {
+      '순위_그래프': 'show_chart', '10위_이내_키워드': 'search', '미션_진행_상황판': 'assignment', '키워드_쉼표_병합기': 'merge',
+      '네이버_키워드_조합기': 'join_inner', '플레이스_단가_계산기': 'calculate', '블로그_태그_검색': 'sell', '자동완성_체크': 'fact_check',
+      '등급_확인': 'military_tech', '카카오_찜조회': 'favorite',
+      'adlog_memo': 'edit_note', 'bizfit_traffic': 'local_shipping', 'adlog_reward': 'query_stats', 'bizfit_restore': 'currency_exchange',
+      'bizfit_branch_price': 'payments', 'bizfit_price_policy': 'request_quote', 'bizfit_cleanup': 'cancel',
+    };
+    // badge = 값이 오늘 날짜(yyMMdd)면 업데이트 표시를 붙이는 RTDB 경로
+    const LINKS = [
+      { group: '하이어애드', name: '하이어애드 노션', icon: 'description', url: 'https://www.notion.so/HigherAd-Lab-24d5c6b1d0d68034a68afd3e96f80255' },
+      { group: '하이어애드', name: '하이어애드 어드민', icon: 'admin_panel_settings', url: 'https://higherad.kro.kr/' },
+      { group: '하이어애드', name: '플레이스 키워드', icon: 'key', url: 'https://docs.google.com/spreadsheets/d/1W7d-IIyj2ecSrVZ8m6Vd7-_oY1SAWU1U6wNkrQFpJjQ/edit?gid=0#gid=0' },
+      { group: '하이어애드', name: '플레이스 가이드', icon: 'menu_book', url: 'https://docs.google.com/spreadsheets/d/1wyDZfLNsWUgajQEPibjw8Iun9nRnecmDGwJ3cxvVEhA/edit', badge: 'hi/stats/guide' },
+      { group: '순위·통계', name: '지사 단가표', icon: 'payments', url: 'https://docs.google.com/spreadsheets/d/1sN2qmhPqctyqEA4NWg1ZsvlYZfmfquoz5MuOK1n4ccg/edit' },
+      { group: '순위·통계', name: '영업점 단가표', icon: 'request_quote', url: 'https://docs.google.com/spreadsheets/d/1NXMkCyzpmrw1TBx4RFsvUouXGRTkP-jy-wvd-YYiIgA/edit' },
+      { group: '순위·통계', name: 'Hi 리워드 통계', icon: 'sensors', url: 'https://docs.google.com/spreadsheets/d/1zUjR04Cr__GxpWi2rVUsfF9sdTYhRxUXN2IZir8MMmU/edit?usp=sharing', badge: 'hi/stats/hireward' },
+      { group: '순위·통계', name: '자동완성', icon: 'manage_search', url: 'https://docs.google.com/spreadsheets/d/1DdsC5VElC7b8DmO7k5oZKdtsYnkBC0lNYQHE1smTiU8/edit?gid=1701564960#gid=1701564960', badge: 'hi/pipeline/allDone' },
+      { group: '비즈핏', name: '비즈핏 어드민', icon: 'manage_accounts', url: 'https://admin.bizfit.kr/v1/admin/index.php' },
+      { group: '비즈핏', name: 'SR 어드민', icon: 'alt_route', url: 'https://admin.smart-redirect.com/' },
+      { group: '비즈핏', name: '지사 페이지', icon: 'storefront', url: 'https://bizfit.co.kr/bfnew/partners/account/view/login.html' },
+      { group: '비즈핏', name: '광고주 페이지', icon: 'store', url: 'http://higherad.co.kr/bfnew/partners/account/view/login.html' },
+    ].map(l => ({ ...l, id: l.url }));
+    let tools = null, macros = null; // null = 불러오는 중, false = 실패
+    const allItems = () => [...(tools || []), ...(macros || []), ...LINKS];
+
+    const BADGE_DAYS = 5;
+    function getToolTag(t) {
+      const recent = (d) => d && (Date.now() - new Date(d)) / 86400000 < BADGE_DAYS;
+      return recent(t.addedAt) ? 'new' : recent(t.updatedAt) ? 'update' : '';
+    }
+
+    async function loadManifest(path, withTag) {
+      try {
+        const res = await fetch(path, { cache: 'no-cache' }); // 업데이트 표시(updatedAt)이 브라우저 캐시(10분)로 늦게 뜨지 않게
+        if (!res.ok) throw new Error(res.status);
+        return (await res.json()).map(t => ({
+          id: t.file, file: t.file, name: t.label.replace(/^[^\p{L}\p{N}]+/u, ''), // 이름 앞 이모지는 아이콘으로 대신함
+          icon: ICONS[t.file.split('/').pop().replace('.html', '')] || 'build',
+          tag: withTag ? getToolTag(t) : '',
+        })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      } catch (e) {
+        console.error(path, '불러오기 실패', e);
+        return false;
+      }
+    }
+
+    const tagHtml = (it) => it.tag ? `<span class="tag ${it.tag}">${it.tag === 'new' ? '새 메뉴' : '업데이트'}</span>` : '';
+    const itemHtml = (it, cls) => {
+      const inner = `${icon(it.icon)}<span class="cut">${esc(it.name)}</span>${tagHtml(it)}`;
+      return it.file ? `<button class="${cls}" data-file="${esc(it.file)}">${inner}</button>`
+        : `<a class="${cls}" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+    };
+
+    function renderLists() {
+      const draw = (id, list, q) => {
+        const hit = (list || []).filter(it => has(it.name, q));
+        let group;
+        $(id).innerHTML = list === null ? '<div class="none">불러오는 중…</div>'
+          : list === false ? '<div class="none">목록을 불러오지 못했습니다. 새로고침해 주세요</div>'
+          : hit.map(it => {
+              const head = it.group && it.group !== group ? `<h3>${it.group}</h3>` : '';
+              group = it.group;
+              return head + itemHtml(it, 'row');
+            }).join('') || '<div class="none">찾는 이름이 없습니다</div>';
+        $(id).parentElement.classList.toggle('nomatch', !!q && !hit.length);
+        return hit.length;
+      };
+      const q = $('q').value.trim(), mq = $('menuQ').value.trim(); // 메인 목록 / 메뉴판
+      draw('toolList', tools, q); draw('macroList', macros, q); draw('linkList', LINKS, q);
+      draw('menuTools', tools, mq); draw('menuMacros', macros, mq); draw('menuLinks', LINKS, mq);
+    }
+    for (const [input, rows] of [['q', '#welcome .cols .row'], ['menuQ', '#menuDlg .row']]) {
+      $(input).addEventListener('input', renderLists);
+      $(input).addEventListener('keydown', (e) => { // 엔터 = 첫 결과 열기
+        if (e.key !== 'Enter' || e.isComposing || !$(input).value.trim()) return;
+        e.preventDefault(); // 메뉴판이 닫히며 초점이 돌아간 메뉴 버튼까지 눌리지 않게
+        document.querySelector(rows)?.click();
+      });
+    }
+    $('welcome').addEventListener('click', openFromList);
+    $('menuDlg').addEventListener('click', (e) => {
+      if (e.target.closest('.row')) $('menuDlg').close();
+      openFromList(e);
+    });
+    function openFromList(e) {
+      const b = e.target.closest('[data-file]');
+      if (b) openTab(allItems().find(it => it.file === b.dataset.file));
+    }
+    $('menuBtn').onclick = () => {
+      $('menuQ').value = '';
+      renderLists();
+      const cur = tabs.find(t => t.tab.classList.contains('active'));
+      $('menuDlg').querySelectorAll('[data-file]').forEach(el => el.classList.toggle('on', el.dataset.file === cur?.file));
+      $('menuDlg').showModal();
+      $(isMobile() ? 'menuDlg' : 'menuQ').focus(); // 폰은 키보드가 메뉴를 가리지 않게
+    };
+
+    // ── 내 바로가기 ── 자리 4개, users/{id}/shortcuts에 저장. 값 = 항목 id | 직접 넣은 { n: 이름, u: 주소 } | ''(빈 자리)
+    const SLOTS = 4;
+    let my = null, editing = false, slot = 0;
+
+    // 저장값은 다른 계정도 쓸 수 있는 경로라 주소는 그릴 때도 다시 확인
+    function safeUrl(u) {
+      try {
+        const x = new URL(u);
+        return /^https?:$/.test(x.protocol) && x.hostname.includes('.') ? x.href : null;
+      } catch { return null; }
+    }
+    function resolveItem(v) {
+      if (!v) return null;
+      if (typeof v === 'string') return allItems().find(it => it.id === v) || null;
+      const url = safeUrl(v.u);
+      return url && v.n ? { id: url, name: v.n, icon: 'link', url } : null;
+    }
+    // 저장한 적 없으면 예전 '자주 쓰는 도구' → '사용 중' 순서로 채움
+    function setShortcuts(data) {
+      if (data.shortcuts) {
+        my = Array.from({ length: SLOTS }, (_, i) => data.shortcuts[i] || '');
+      } else {
+        let old = data;
+        try { if (data.toolDashboardState) old = JSON.parse(data.toolDashboardState); } catch {}
+        const files = [...(old.fav || []), ...(old.active || []), ...(tools || []).map(t => t.file)].map(f => f.replace(/^★\//, 'tools/'));
+        my = [...new Set(files)].filter(f => resolveItem(f)).slice(0, SLOTS);
+        while (my.length < SLOTS) my.push('');
+      }
+      renderMy();
+    }
+    function renderMy() {
+      if (!my) return;
+      $('editBtn').textContent = editing ? '완료' : '바꾸기';
+      $('my').className = editing ? 'edit' : '';
+      $('my').innerHTML = my.map((v, i) => {
+        const it = resolveItem(v);
+        if (!it) return `<button class="empty" data-slot="${i}">${icon('add')}<span>바로가기 넣기</span></button>`;
+        return editing ? `<button data-slot="${i}">${icon(it.icon)}<span class="cut">${esc(it.name)}</span><span class="chg">변경</span></button>` : itemHtml(it, '');
+      }).join('');
+    }
+    function putShortcut(v) {
+      const prev = [...my];
+      const same = typeof v === 'string' && v ? my.indexOf(v) : -1;
+      if (same >= 0) my[same] = my[slot]; // 다른 자리에 있던 것이면 서로 맞바꿈
+      my[slot] = v;
+      $('pickDlg').close();
+      renderMy();
+      window.saveShortcuts(my).catch(e => {
+        console.error('내 바로가기 저장 실패', e);
+        my = prev; renderMy();
+        alert('저장하지 못했습니다. 다시 시도해 주세요.');
+      });
+    }
+    function renderPick() {
+      const q = $('pickQ').value;
+      const rows = [['도구', tools || []], ['매크로', macros || []], ['바로가기', LINKS]].map(([title, list]) => {
+        const hit = list.filter(it => has(it.name, q));
+        return hit.length ? `<h3>${title}</h3>` + hit.map(it => {
+          const at = my.indexOf(it.id);
+          const note = at < 0 ? '' : `<small>${at === slot ? '지금 이 자리' : `${at + 1}번째 자리와 맞바꿈`}</small>`;
+          return `<button class="row" data-pick="${esc(it.id)}">${icon(it.icon)}<span class="cut">${esc(it.name)}</span>${note}</button>`;
+        }).join('') : '';
+      }).join('');
+      $('pickList').innerHTML = (my[slot] && !q ? `<button class="row" data-pick="">${icon('close')}<span>이 자리 비우기</span></button>` : '')
+        + (rows || '<div class="none">찾는 이름이 없습니다</div>');
+    }
+    $('editBtn').onclick = () => { if (my) { editing = !editing; renderMy(); } };
+    $('my').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-slot]');
+      if (!b) return;
+      slot = +b.dataset.slot;
+      const own = typeof my[slot] === 'object' ? my[slot] : { n: '', u: '' };
+      $('pickTitle').textContent = `${slot + 1}번째 자리에 넣을 바로가기`;
+      $('pickQ').value = $('ownErr').textContent = '';
+      $('ownName').value = own.n; $('ownUrl').value = own.u;
+      renderPick();
+      $('pickDlg').showModal();
+      $('pickList').scrollTop = 0;
+    });
+    $('pickQ').addEventListener('input', renderPick);
+    $('pickList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pick]');
+      if (b) putShortcut(b.dataset.pick);
+    });
+    $('ownForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = $('ownName').value.trim(), raw = $('ownUrl').value.trim();
+      const u = safeUrl(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : 'https://' + raw);
+      $('ownErr').textContent = !n ? '이름을 입력하세요' : !u ? '사이트 주소를 확인하세요' : '';
+      if (n && u) putShortcut({ n, u });
+    });
+    document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', (e) => {
+      if (e.target === d || e.target.closest('[data-close]')) d.close();
+    }));
+
+    const listsReady = Promise.all([loadManifest('tools-manifest.json', true), loadManifest('macro/manifest.json', false)])
+      .then(([t, m]) => { tools = t; macros = m; renderLists(); });
+    renderLists();
+
+    // ── 탭 ── 도구·매크로는 탭 + iframe으로 열림
+    const welcome = $('welcome'), tabBar = $('tabBar'), iframeContainer = $('iframeContainer');
+    const MAX_VISIBLE_TABS = 7;
+    let tabs = [], draggedTab = null; // tabs = [{ file, name, tab, frame }] 화면 순서대로
+
+    function openTab(item) {
+      if (!tabs.some(t => t.file === item.file)) {
+        const tab = document.createElement('div');
+        tab.className = 'tab';
+        tab.draggable = true;
+        tab.innerHTML = `<span>${esc(item.name)}</span><button class="close-tab" aria-label="${esc(item.name)} 닫기">${icon('close')}</button>`;
+        tab.onclick = (e) => e.target.closest('.close-tab') ? closeTab(item.file) : activateTab(item.file);
+        tab.ondragstart = () => { draggedTab = tab; };
+        tab.ondragend = () => {
+          draggedTab = null;
+          tabs = [...tabBar.querySelectorAll('.tab')].map(el => tabs.find(t => t.tab === el));
+          updateTabOverflow();
+        };
+        const frame = document.createElement('iframe');
+        frame.title = item.name;
+        frame.src = withVer(item.file);
+        tabBar.appendChild(tab);
+        iframeContainer.appendChild(frame);
+        tabs.push({ file: item.file, name: item.name, tab, frame });
+      }
+      activateTab(item.file);
+    }
+    function showOnly(cur) { // cur 없음 = 홈
+      tabs.forEach(t => { t.tab.classList.toggle('active', t === cur); t.frame.classList.toggle('active', t === cur); });
+      welcome.style.display = cur ? 'none' : '';
+      tabBar.style.display = tabs.length ? 'flex' : 'none';
+      updateTabOverflow();
+      cur?.tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    function activateTab(file) { showOnly(tabs.find(t => t.file === file)); }
+    function closeTab(file) {
+      const t = tabs.find(x => x.file === file), wasActive = t.tab.classList.contains('active');
+      const cur = tabs.find(x => x.tab.classList.contains('active'));
+      t.tab.remove(); t.frame.remove();
+      tabs = tabs.filter(x => x !== t);
+      showOnly(wasActive ? tabs[tabs.length - 1] : cur);
+    }
+    $('homeBtn').onclick = () => { $('menuDlg').close(); showOnly(); };
+    tabBar.addEventListener('dragover', (e) => {
+      if (!draggedTab) return;
+      e.preventDefault();
+      const next = tabs.map(t => t.tab).filter(el => el !== draggedTab).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)
+        .find(el => { const r = el.getBoundingClientRect(); return r.width && e.clientX < r.left + r.width / 2; });
+      tabBar.insertBefore(draggedTab, next || $('tabOverflowBtn'));
+    });
+
+    // 탭이 많으면 나머지는 +N 메뉴로. 폰은 접지 않고 옆으로 밀어 봄
+    function updateTabOverflow() {
+      $('tabOverflowBtn')?.remove(); $('tabOverflowMenu')?.remove();
+      tabs.forEach(t => t.tab.classList.remove('tab-overflow'));
+      if (isMobile() || tabs.length <= MAX_VISIBLE_TABS) return;
+      const at = tabs.findIndex(t => t.tab.classList.contains('active'));
+      const hidden = tabs.filter((t, i) => at >= MAX_VISIBLE_TABS ? i >= MAX_VISIBLE_TABS - 1 && i !== at : i >= MAX_VISIBLE_TABS);
+      hidden.forEach(t => t.tab.classList.add('tab-overflow'));
+
+      const btn = document.createElement('button');
+      btn.id = 'tabOverflowBtn';
+      btn.innerHTML = `${icon('more_horiz')}+${hidden.length}`;
+      const menu = document.createElement('div');
+      menu.id = 'tabOverflowMenu';
+      hidden.forEach(t => {
+        const row = document.createElement('div');
+        row.className = 'overflow-item';
+        row.innerHTML = `<span>${esc(t.name)}</span><button class="close-tab" aria-label="${esc(t.name)} 닫기">${icon('close')}</button>`;
+        row.onclick = (e) => e.target.closest('.close-tab') ? closeTab(t.file) : activateTab(t.file);
+        menu.appendChild(row);
+      });
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const r = btn.getBoundingClientRect();
+        menu.style.top = r.bottom + 6 + 'px';
+        menu.style.right = window.innerWidth - r.right + 'px';
+        menu.classList.toggle('open');
+      };
+      tabBar.appendChild(btn);
+      document.body.appendChild(menu);
+    }
+    document.addEventListener('click', () => $('tabOverflowMenu')?.classList.remove('open'));
+    window.addEventListener('blur', () => $('tabOverflowMenu')?.classList.remove('open')); // 도구(iframe) 안을 눌렀을 때
+
+    // 공지 이력: 새 공지는 맨 아래에 추가. 날짜로부터 7일간만 자동 노출되며, 여러 건이면 위로 슬라이드하며 순환합니다.
+    const NOTICES = [
+      { date: '2026-07-22', text: '[7/22] 메인페이지 디자인 업데이트 · 자동완성 체크 디자인 업데이트' },
+      { date: '2026-07-23', text: '[7/23] 카카오 찜 조회 기능 업데이트' },
+      { date: '2026-08-06', text: '[8/6] 캠페인 엑셀 자동변환기 · 매크로 영업점 충전 도구 삭제' },
+      { date: '2026-08-13', text: '[8/13] 히든키워드 조회 히든/상위키워드 탭 분리 · 플레이스 단가 계산기 UI 정비(트래픽/길찾기 통합, 환불 계산기 개선) · 인덱스 상단 날짜 표시 버그 수정' },
+      { date: '2026-08-18', text: '[8/18] 홈 화면에 네이버 공지 모아보기 추가(네이버메인·플레이스·검색광고·블로그·카페·고객센터 자동 수집, 새로고침 가능)' },
+      { date: '2026-08-20', text: '[8/20] 매크로에 캠페인 취소/삭제 추가(비즈핏 캠페인 취소/반려/삭제, 유입플 환불을 행마다 선택해서 처리)' },
+      { date: '2026-10-01', text: '[10/1] 비즈핏 순위 버튼 삭제로 쇼핑(전체)·플레이스(전체)·⭐순위표 시트 운영 종료 · 순위&통계 카드 정리' },
+      { date: '2026-10-19', text: '[10/19] HigherAD에 플레이스 키워드 시트 카드 추가' },
+      { date: '2026-10-21', text: '[10/21] 메인 바로가기 카드 추가 · 자료실·진행중 중복 체크 메뉴 삭제' },
+      { date: '2026-11-05', text: '[11/5] 순위 그래프 추가(순위표 엑셀을 넣으면 업체별 순위 꺾은선·캠페인 시작일별 구간 보기) · 새 버전 배포 시 새로고침 안내 팝업' },
+      { date: '2026-11-19', text: '[11/19] 미션 진행 상황판에 NP 저장 등급표 탭 추가 · NP 트래픽·NS 단독 등급표 11.19 기준 최신화' },
+      { date: '2026-12-14', text: '[12/14] 키워드 쉼표 병합기에 지울 단어 추가(쉼표로 넣으면 그 단어가 들어간 키워드는 빼고 병합 · 제거된 키워드 목록 따로 표시)' },
+      { date: '2026-12-18', text: '[12/18] 플레이스 단가 계산기 슬롯 프리셋 추가(일 수·일 타수·단가 저장) · 정산 안내 문구 변경(슬롯 금액 = 슬롯 × 일 수 × 단가)' },
+      { date: '2026-12-23', text: '[12/23] 메인페이지 디자인 변경(도구·매크로·바로가기 이름으로 찾기 · 내 바로가기 4개 직접 설정) · 연차 캘린더 추가(네이버 공지 아래 버튼)' },
+    ];
+
+    function initNoticeTicker() {
+      const el = document.getElementById('noticeText');
+      if (!el) return;
+      const now = new Date();
+      const active = NOTICES
+        .filter(n => (now - new Date(n.date)) / 86400000 <= 7)
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+      if (active.length === 0) return;
+      let i = 0;
+      el.textContent = active[0].text;
+      if (active.length === 1) return;
+      setInterval(() => {
+        el.style.transform = 'translateY(-100%)';
+        el.style.opacity = '0';
+        setTimeout(() => {
+          i = (i + 1) % active.length;
+          el.style.transition = 'none';
+          el.style.transform = 'translateY(100%)';
+          el.textContent = active[i].text;
+          el.offsetWidth; // reflow
+          el.style.transition = '';
+          el.style.transform = 'translateY(0)';
+          el.style.opacity = '1';
+        }, 400);
+      }, 4000);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const clock = document.getElementById('naverClock');
+      if(clock) clock.textContent = now.toTimeString().split(' ')[0];
+      const days = ['일','월','화','수','목','금','토'];
+      const disp = document.getElementById('strDate');
+      const mm = String(now.getMonth()+1).padStart(2,'0');
+      const dd = String(now.getDate()).padStart(2,'0');
+      if(disp) disp.textContent = `${now.getFullYear()}.${mm}.${dd} (${days[now.getDay()]})`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    initNoticeTicker();
+
+    // ── 새 버전 배포 감지 (higher index.html과 같은 방식) ──
+    // GitHub Pages는 배포 때마다 모든 파일 Last-Modified가 배포 시각으로 바뀜 — 지금 화면보다 1분 넘게 새로우면 새로고침 팝업
+    // 도구는 iframe 안이라 그 안의 클릭은 여기까지 안 옴 → 감지 즉시 팝업(5분 주기·탭 복귀·바깥 클릭 때 확인)
+    // 도구 iframe 주소에 ?v=지금 화면 배포 시각을 붙여, 새로고침 후 브라우저 캐시의 옛 도구 페이지를 받지 않게 함
+    const loadedAt = Date.parse(document.lastModified);
+    function withVer(file) { return `${file}?v=${loadedAt}`; }
+    let lastVerCheck = 0, outdated = false;
+    async function checkVersion() {
+      if (outdated || Date.now() - lastVerCheck < 60000) return;
+      lastVerCheck = Date.now();
+      try {
+        const res = await fetch(`index.html?v=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
+        outdated = Date.parse(res.headers.get('Last-Modified')) > loadedAt + 60000;
+        if (outdated) showReloadNotice();
+      } catch {}
+    }
+    function showReloadNotice() {
+      if (document.getElementById('reload-notice')) return;
+      const el = document.createElement('div');
+      el.id = 'reload-notice';
+      el.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
+      el.innerHTML = `<div style="background:#fff;border-radius:12px;padding:24px 28px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;line-height:1.6">
+        <b style="font-size:16px">새 버전이 배포되었습니다</b><br>업데이트를 적용하려면 새로고침해 주세요.<br>
+        <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-top:14px;padding:8px 20px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer">새로고침</button></div>`;
+      document.body.appendChild(el);
+    }
+    document.addEventListener('click', checkVersion, true);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+    setInterval(checkVersion, 5 * 60000);
+  </script>
   <script type="module">
     import { db, auth as firebaseAuth } from "./hi-tools.js";
     import { signOut } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-auth.js";
-    import { ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
+    import { ref, get, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
 
     // 1. 로그인 체크 (인증 자체는 body 상단의 인라인 스크립트가 이미 처리함)
     const currentUserId = localStorage.getItem('ha_user');
 
-    // 상단 날짜/시계·공지 티커는 유저 데이터 로드와 무관하므로 즉시 실행(지연 시 하드코딩된 초기값이 잠깐 보이는 문제 방지)
-    updateClock();
-    setInterval(updateClock, 1000);
-    initNoticeTicker();
     initNaverNoticeBoard();
-    initLeaveCalendar();
+    initUserData();
 
-    if (currentUserId) {
-      document.querySelectorAll('.display-user').forEach(el => el.textContent = currentUserId + "님"); // 이름 로드 후 교체됨
-
-      // 유저 데이터 로드 및 실시간 동기화
-      initUserData();
-    }
-
-    // 2. 유저 데이터 로드 함수
+    // 2. 유저 데이터 로드 및 실시간 동기화
     async function initUserData() {
-      await loadDefaultTools(); // manifest 로드
-      loadMacroTools();          // 매크로 manifest 로드
-
-      const userRef = ref(db, 'users/' + currentUserId);
-      
-      // 실시간으로 DB 값 감시
-      onValue(userRef, (snapshot) => {
-        if (snapshot.exists()) {
-          const data = snapshot.val();
-          if (data.name) {
-            document.querySelectorAll('.display-user').forEach(el => el.textContent = data.name + "님");
-          }
-          // 데이터 구조가 toolDashboardState(문자열)인 경우와 fav/active(객체)인 경우 모두 대응
-          let state;
-          if (data.toolDashboardState) {
-            state = JSON.parse(data.toolDashboardState);
-          } else {
-            state = {
-              fav: data.fav || [],
-              active: data.active || [],
-              inactive: data.inactive || []
-            };
-          }
-          localStorage.setItem("toolDashboardState", JSON.stringify(state));
-          renderAppFromServer(state);
-        } else {
-          // 데이터가 없으면 초기화
-          initApp();
-        }
+      document.querySelectorAll('.display-user').forEach(el => el.textContent = currentUserId + "님"); // 이름 로드 후 교체됨
+      await listsReady;
+      onValue(ref(db, 'users/' + currentUserId), (snapshot) => {
+        const data = snapshot.val() || {};
+        if (data.name) document.querySelectorAll('.display-user').forEach(el => el.textContent = data.name + "님");
+        setShortcuts(data);
+      }, (err) => {
+        console.error('유저 데이터 구독 실패', err);
+        setShortcuts({});
       });
-
-      setupDragAndDrop();
-      setupTabDragAndDrop();
     }
+
+    // 3. 내 바로가기 저장
+    window.saveShortcuts = (list) => update(ref(db, 'users/' + currentUserId), { shortcuts: list });
 
     // 2b. 네이버 공지 모아보기 — tools-naver-notice-bot(Cloud Run)이 매일 09:00 KST에
     // Firebase에 써두는 데이터를 실시간 구독. 새로고침 버튼은 같은 Cloud Run
@@ -827,7 +670,7 @@
     const NAVER_NOTICE_REFRESH_URL = 'https://tools-naver-notice-bot-938928195180.asia-northeast3.run.app/refresh';
 
     function fmtNbUpdated(iso) {
-      if (!iso) return '–';
+      if (!iso) return '';
       const d = new Date(iso);
       const mm = String(d.getMonth() + 1).padStart(2, '0');
       const dd = String(d.getDate()).padStart(2, '0');
@@ -844,20 +687,18 @@
 
       const items = (payload && payload.items) || [];
       if (items.length === 0) {
-        list.innerHTML = '<div class="nb-empty">불러온 공지가 없습니다</div>';
+        list.innerHTML = '<div class="none">불러온 공지가 없습니다</div>';
         return;
       }
-      const now = Date.now();
-      // 'searchad' 클래스명을 그대로 쓰면 문자열에 포함된 "ad"가 광고 차단 확장 프로그램의
-      // 범용 규칙에 걸려 배지 자체가 렌더링되지 않는 사례가 있어, 클래스명만 별도로 매핑.
-      const badgeClassOf = (src) => src === 'searchad' ? 'srch' : src;
+      // 클래스명에 'searchad'를 그대로 쓰면 광고 차단 프로그램이 숨길 수 있어 'srch'로 바꿔 씀
+      const srcClass = (src) => src === 'searchad' ? 'srch' : src;
       list.innerHTML = items.map(it => {
-        const isNew = (now - new Date(it.date).getTime()) / 86400000 <= 2;
-        return `<a href="${it.url}" target="_blank" rel="noopener" class="nb-item">
-          <span class="nb-src ${badgeClassOf(it.source)}">${it.sourceLabel}</span>
-          <span class="nb-title-text">${it.title.replace(/</g, '&lt;')}</span>
-          ${isNew ? '<span class="nb-new"></span>' : ''}
-          <span class="nb-date">${it.date.slice(5).replace('-', '.')}</span>
+        const isNew = (Date.now() - new Date(it.date).getTime()) / 86400000 <= 2;
+        return `<a href="${esc(it.url)}" target="_blank" rel="noopener" class="nb-item">
+          <b class="${esc(srcClass(it.source))}">${esc(it.sourceLabel)}</b>
+          <span class="cut">${esc(it.title)}</span>
+          ${isNew ? '<i title="새 공지"></i>' : ''}
+          <time>${esc(it.date.slice(5).replace('-', '.'))}</time>
         </a>`;
       }).join('');
     }
@@ -877,54 +718,43 @@
       }, (err) => {
         console.error('네이버 공지 구독 실패', err);
         const list = document.getElementById('nbList');
-        if (list) list.innerHTML = '<div class="nb-empty">공지를 불러오지 못했습니다</div>';
+        if (list) list.innerHTML = '<div class="none">공지를 불러오지 못했습니다</div>';
       });
     }
 
+    // 연차 캘린더 팝업 — 누를 때 노션을 불러옴(짧은 시간에 반복 로드하면 노션이 막음)
     // 게시 주소는 로그인 없이 열리므로 공개 소스에 적지 않고 로그인 계정만 읽는 DB에서 가져옴
-    function initLeaveCalendar() {
-      const box = document.getElementById('leaveFrame');
-      const fail = (err) => {
-        console.error('연차 캘린더 불러오기 실패', err);
-        box.innerHTML = '<div class="nb-empty">연차 캘린더를 불러오지 못했습니다</div>';
-      };
-      onValue(ref(db, 'tools/leave_cal'), (snap) => {
-        if (!snap.val()) return fail('주소 없음');
+    window.openLeaveCalendar = async function() {
+      $('leaveDlg').showModal();
+      const box = $('leaveFrame');
+      if (box.querySelector('iframe')) return;
+      box.innerHTML = '<div class="none">불러오는 중…</div>';
+      try {
+        const url = (await get(ref(db, 'tools/leave_cal'))).val();
+        if (!url) throw new Error('주소 없음');
         const f = document.createElement('iframe');
         f.title = '연차 캘린더';
-        f.loading = 'lazy';
-        f.src = snap.val();
+        f.src = url;
         box.replaceChildren(f);
-      }, fail);
-    }
+      } catch (err) {
+        console.error('연차 캘린더 불러오기 실패', err);
+        box.innerHTML = '<div class="none">연차 캘린더를 불러오지 못했습니다</div>';
+      }
+    };
 
     window.refreshNaverNotices = async function() {
       const btn = document.getElementById('nbRefreshBtn');
       btn.disabled = true;
-      btn.classList.remove('spinning'); void btn.offsetWidth; btn.classList.add('spinning');
       try {
         const res = await fetch(NAVER_NOTICE_REFRESH_URL);
         const data = await res.json();
         renderNaverNotices(data);
       } catch (e) {
         console.error('네이버 공지 새로고침 실패', e);
+        alert('네이버 공지를 새로고침하지 못했습니다.');
       } finally {
         btn.disabled = false;
       }
-    };
-
-    // 3. 서버에 상태 저장 함수
-    window.saveStateToServer = function(state) {
-      if (!currentUserId) return;
-      const userRef = ref(db, 'users/' + currentUserId);
-      
-      // 개별 필드로 업데이트(다른 필드 덮어쓰기 방지)
-      update(userRef, {
-        fav: state.fav,
-        active: state.active,
-        inactive: state.inactive,
-        toolDashboardState: JSON.stringify(state) // 호환성을 위해 유지
-      });
     };
 
     // 4. 로그아웃 함수
@@ -976,7 +806,7 @@
     };
 
 
-    // 파이프라인 완료 배지 — hi/pipeline/allDone 이 오늘 날짜면 카드에 UPDATE 표시
+    // 바로가기 업데이트 표시 — 배지 경로의 값이 오늘 날짜면 표시
     function getTodayYYMMDD() {
       const d = new Date();
       const yy = String(d.getFullYear()).slice(2);
@@ -985,545 +815,11 @@
       return yy + mm + dd;
     }
 
-    function applyCardBadge(selector, val) {
-      const today = getTodayYYMMDD();
-      document.querySelectorAll(selector).forEach(card => {
-        const existing = card.querySelector('.badge');
-        if (val === today) {
-          if (!existing) {
-            const badge = document.createElement('span');
-            badge.className = 'badge update';
-            badge.textContent = 'UPDATE';
-            card.appendChild(badge);
-          }
-        } else {
-          if (existing) existing.remove();
-        }
-      });
-    }
-
-    // 순위 파이프라인 완료 배지
-    onValue(ref(db, 'hi/pipeline/allDone'), (snap) => applyCardBadge('[data-pipeline="ranking"]', snap.val()));
-
-    // Hi 리워드 통계 배지
-    onValue(ref(db, 'hi/stats/hireward'), (snap) => applyCardBadge('[data-stats="hireward"]', snap.val()));
-
-    // 플레이스 가이드 배지 — 접수가이드 GAS가 시트 변경 시 기록
-    onValue(ref(db, 'hi/stats/guide'), (snap) => applyCardBadge('[data-stats="guide"]', snap.val()));
-  </script>
-
-  <script>
-    const sections = ['favTools', 'activeTools', 'inactiveTools'].map(id => document.getElementById(id));
-    const welcome = document.getElementById('welcome');
-    const tabBar = document.getElementById('tabBar');
-    const iframeContainer = document.getElementById('iframeContainer');
-    let dragged = null;
-    let draggedTab = null;
-    let tabs = [];
-    const MAX_VISIBLE_TABS = 5;
-
-    const normalizeToolFile = (file) => (file || "").replace(/^★\//, "tools/");
-
-    let defaultTools = [];
-
-    async function loadDefaultTools() {
-      try {
-        const res = await fetch(`tools-manifest.json`, { cache: "no-cache" }); // 배지(updatedAt)가 브라우저 캐시(10분)로 늦게 뜨지 않게
-        if (!res.ok) throw new Error('manifest load failed');
-        const list = await res.json();
-        if (!Array.isArray(list) || list.length === 0) throw new Error('manifest empty');
-        defaultTools = list.map(t => ({
-          file: normalizeToolFile(t.file),
-          label: t.label || t.file,
-          addedAt:   t.addedAt   || null,
-          updatedAt: t.updatedAt || null,
-        }));
-      } catch (e) {
-        defaultTools = [];
-      }
-    }
-
-    async function loadMacroTools() {
-      try {
-        const res = await fetch(`macro/manifest.json`, { cache: "no-cache" });
-        if (!res.ok) throw new Error('macro manifest load failed');
-        const list = await res.json();
-        const container = document.getElementById('macroTools');
-        container.innerHTML = '';
-        list.forEach((t, idx) => {
-          const tool = { file: t.file, label: t.label };
-          const btn = document.createElement('div');
-          btn.className = 'tool-button';
-          btn.dataset.file = tool.file;
-          btn.innerHTML = `
-            <span class="tool-icon" style="font-size:11px;font-weight:800;min-width:20px;text-align:center;">${idx + 1}</span>
-            <span class="tool-text">${tool.label}</span>
-          `;
-          btn.onclick = () => openTab(tool);
-          container.appendChild(btn);
-        });
-      } catch (e) {
-        // 매크로 manifest 없으면 빈 섹션 유지
-      }
-    }
-
-    const isMobile = () => window.innerWidth <= 768;
-
-    function renderAppFromServer(state) {
-      const render = (files, container) => {
-        container.innerHTML = "";
-        (files || []).map(normalizeToolFile).forEach(file => {
-          const tool = defaultTools.find(t => t.file === file);
-          if (tool) container.appendChild(createButton(tool));
-        });
-      };
-      const allSavedFiles = [
-        ...(state.fav || []),
-        ...(state.active || []),
-        ...(state.inactive || [])
-      ].map(normalizeToolFile);
-      const missingTools = defaultTools.filter(tool => !allSavedFiles.includes(tool.file));
-      if (missingTools.length > 0) {
-        missingTools.forEach(tool => { state.active.unshift(tool.file); });
-        if (window.saveStateToServer) window.saveStateToServer(state);
-        localStorage.setItem("toolDashboardState", JSON.stringify(state));
-      }
-      render(state.fav, sections[0]);
-      render(state.active, sections[1]);
-      render(state.inactive, sections[2]);
-    }
-
-    function initApp() {
-      const saved = localStorage.getItem("toolDashboardState");
-      let state = saved ? JSON.parse(saved) : { fav: [], active: defaultTools.map(t => t.file), inactive: [] };
-      renderAppFromServer(state);
-    }
-
-    const BADGE_NEW_DAYS    = 5;
-    const BADGE_UPDATE_DAYS = 5;
-
-    function getToolBadge(tool) {
-      const now = Date.now();
-      if (tool.addedAt) {
-        const diff = (now - new Date(tool.addedAt)) / 86400000;
-        if (diff < BADGE_NEW_DAYS) return 'new';
-      }
-      if (tool.updatedAt) {
-        const diff = (now - new Date(tool.updatedAt)) / 86400000;
-        if (diff < BADGE_UPDATE_DAYS) return 'update';
-      }
-      return null;
-    }
-
-    const segmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' });
-    function createButton(tool) {
-      const btn = document.createElement("div");
-      btn.className = "tool-button";
-      btn.draggable = true;
-      btn.dataset.file = tool.file;
-
-      const segments = Array.from(segmenter.segment(tool.label));
-      const iconPart = segments[0].segment;
-      const textPart = segments.slice(1).map(s => s.segment).join('').trim();
-
-      const badge = getToolBadge(tool);
-      const badgeHtml = badge
-        ? `<span class="badge ${badge}">${badge === 'new' ? 'NEW' : 'UPDATE'}</span>`
-        : '';
-
-      btn.innerHTML = `
-        <span class="tool-icon">${iconPart}</span>
-        <span class="tool-text">${textPart}</span>
-        ${badgeHtml}
-      `;
-
-      btn.onclick = () => openTab(tool);
-      btn.ondragstart = () => { dragged = btn; };
-      return btn;
-    }
-
-    const getSafeId = (file) => 'frame_' + btoa(unescape(encodeURIComponent(file))).replace(/=/g, '');
-
-    function openTab(tool) {
-      if (isMobile()) {
-        document.querySelectorAll('.tool-button').forEach(b => b.classList.remove('active'));
-        const activeBtn = document.querySelector(`.tool-button[data-file="${tool.file}"]`);
-        if(activeBtn) activeBtn.classList.add('active');
-
-        welcome.style.display = "none";
-        tabBar.style.display = "none";
-        
-        let mFrame = document.getElementById('mobileFrame');
-        if(!mFrame) {
-          mFrame = document.createElement('iframe');
-          mFrame.id = 'mobileFrame';
-          iframeContainer.appendChild(mFrame);
-        }
-        document.querySelectorAll('#iframeContainer iframe').forEach(f => f.classList.remove('active'));
-        mFrame.classList.add('active');
-        mFrame.src = withVer(tool.file);
-
-        if (!document.getElementById('sidebar').classList.contains('collapsed')) toggleSidebar();
-        return;
-      }
-
-      let existingTab = tabs.find(t => t.file === tool.file);
-      if (existingTab) {
-        activateTab(tool.file);
-        return;
-      }
-
-      const tabId = getSafeId(tool.file);
-      tabs.push({ file: tool.file, label: tool.label, id: tabId });
-
-      const tabEl = document.createElement('div');
-      tabEl.className = 'tab';
-      tabEl.id = 'tab_' + tabId;
-      tabEl.dataset.file = tool.file;
-      tabEl.draggable = true;
-      tabEl.innerHTML = `<span>${tool.label}</span><span class="material-symbols-outlined close-tab" onclick="closeTab(event, '${tool.file}')">close</span>`;
-      
-      tabEl.addEventListener('dragstart', (e) => {
-        draggedTab = tabEl;
-        tabEl.classList.add('dragging');
-      });
-      tabEl.addEventListener('dragend', () => {
-        draggedTab = null;
-        tabEl.classList.remove('dragging');
-        updateTabsArrayOrder();
-      });
-
-      tabEl.onclick = () => activateTab(tool.file);
-      tabBar.appendChild(tabEl);
-
-      const ifrm = document.createElement('iframe');
-      ifrm.id = tabId;
-      ifrm.src = withVer(tool.file);
-
-      iframeContainer.appendChild(ifrm);
-
-      activateTab(tool.file);
-    }
-
-    function setupTabDragAndDrop() {
-      tabBar.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        if (!draggedTab) return;
-        const afterElement = getTabDragAfterElement(tabBar, e.clientX);
-        if (afterElement == null) tabBar.appendChild(draggedTab);
-        else tabBar.insertBefore(draggedTab, afterElement);
-      });
-    }
-
-    function getTabDragAfterElement(container, x) {
-      const draggableElements = [...container.querySelectorAll('.tab:not(.dragging)')];
-      return draggableElements.reduce((closest, child) => {
-        const box = child.getBoundingClientRect();
-        const offset = x - box.left - box.width / 2;
-        if (offset < 0 && offset > closest.offset) return { offset: offset, element: child };
-        else return closest;
-      }, { offset: Number.NEGATIVE_INFINITY }).element;
-    }
-
-    function updateTabsArrayOrder() {
-      const currentTabElements = [...tabBar.querySelectorAll('.tab')];
-      tabs = currentTabElements.map(el => tabs.find(t => t.file === el.dataset.file)).filter(Boolean);
-      updateTabOverflow();
-    }
-
-    function activateTab(file) {
-      if (isMobile()) return;
-      const tid = getSafeId(file);
-      document.querySelectorAll('.tab, #iframeContainer iframe, .tool-button').forEach(el => el.classList.remove('active'));
-      welcome.style.display = "none";
-      tabBar.style.display = "flex";
-      const tBtn = document.getElementById('tab_' + tid);
-      const ifr = document.getElementById(tid);
-      const mBtn = document.querySelector(`.tool-button[data-file="${file}"]`);
-      if(tBtn) tBtn.classList.add('active');
-      if(ifr) ifr.classList.add('active');
-      if(mBtn) mBtn.classList.add('active');
-      updateTabOverflow();
-    }
-
-    window.closeTab = function(e, file) {
-      e.stopPropagation();
-      const tid = getSafeId(file);
-      tabs = tabs.filter(t => t.file !== file);
-      const targetTab = document.getElementById('tab_' + tid);
-      const targetIfr = document.getElementById(tid);
-      if(targetTab) targetTab.remove();
-      if(targetIfr) targetIfr.remove();
-      
-      if (tabs.length > 0) activateTab(tabs[tabs.length - 1].file);
-      else goHome();
-    };
-
-    function goHome() {
-      document.querySelectorAll('.tab, #iframeContainer iframe, .tool-button').forEach(el => el.classList.remove('active'));
-      welcome.style.display = "flex";
-      if (tabs.length === 0) tabBar.style.display = "none";
-      document.getElementById('tabOverflowBtn')?.remove();
-      document.getElementById('tabOverflowMenu')?.remove();
-      const mf = document.getElementById('mobileFrame');
-      if(mf) mf.src = "";
-    }
-
-    function closeOverflowMenu() {
-      document.getElementById('tabOverflowMenu')?.classList.remove('open');
-    }
-
-    function activateFromOverflow(file) {
-      closeOverflowMenu();
-      const allTabEls = [...tabBar.querySelectorAll('.tab')];
-      const visibleTabEls = allTabEls.filter(el => !el.classList.contains('tab-overflow'));
-      const tabEl = document.getElementById('tab_' + getSafeId(file));
-      if (!tabEl) return;
-      if (tabEl.classList.contains('tab-overflow') && visibleTabEls.length >= MAX_VISIBLE_TABS) {
-        tabBar.insertBefore(tabEl, visibleTabEls[visibleTabEls.length - 1]);
-        tabs = [...tabBar.querySelectorAll('.tab')].map(el => tabs.find(t => t.file === el.dataset.file)).filter(Boolean);
-      }
-      activateTab(file);
-    }
-
-    function updateTabOverflow() {
-      const allTabEls = [...tabBar.querySelectorAll('.tab')];
-      allTabEls.forEach(el => el.classList.remove('tab-overflow'));
-      document.getElementById('tabOverflowBtn')?.remove();
-      document.getElementById('tabOverflowMenu')?.remove();
-      if (allTabEls.length <= MAX_VISIBLE_TABS) return;
-
-      const activeIdx = allTabEls.findIndex(el => el.classList.contains('active'));
-      for (let i = MAX_VISIBLE_TABS; i < allTabEls.length; i++) {
-        allTabEls[i].classList.add('tab-overflow');
-      }
-      if (activeIdx >= MAX_VISIBLE_TABS) {
-        allTabEls[MAX_VISIBLE_TABS - 1].classList.add('tab-overflow');
-        allTabEls[activeIdx].classList.remove('tab-overflow');
-      }
-
-      const hiddenTabData = allTabEls
-        .filter(el => el.classList.contains('tab-overflow'))
-        .map(el => tabs.find(t => t.file === el.dataset.file))
-        .filter(Boolean);
-
-      const overflowBtn = document.createElement('div');
-      overflowBtn.id = 'tabOverflowBtn';
-      overflowBtn.innerHTML = `<span class="material-symbols-outlined" style="font-size:15px;vertical-align:middle;">more_horiz</span><span>+${hiddenTabData.length}</span>`;
-      tabBar.appendChild(overflowBtn);
-
-      const menu = document.createElement('div');
-      menu.id = 'tabOverflowMenu';
-      hiddenTabData.forEach(t => {
-        const item = document.createElement('div');
-        item.className = 'overflow-item';
-        item.innerHTML = `<span class="overflow-item-label">${t.label}</span><span class="material-symbols-outlined overflow-item-close">close</span>`;
-        item.onclick = (e) => {
-          if (!e.target.classList.contains('overflow-item-close')) activateFromOverflow(t.file);
-        };
-        item.querySelector('.overflow-item-close').onclick = (e) => {
-          e.stopPropagation();
-          closeOverflowMenu();
-          window.closeTab({ stopPropagation: () => {} }, t.file);
-        };
-        menu.appendChild(item);
-      });
-      document.body.appendChild(menu);
-
-      overflowBtn.onclick = (e) => {
-        e.stopPropagation();
-        const rect = overflowBtn.getBoundingClientRect();
-        menu.style.top = (rect.bottom + 4) + 'px';
-        menu.style.right = (window.innerWidth - rect.right) + 'px';
-        menu.classList.toggle('open');
-      };
-    }
-
-    document.addEventListener('click', closeOverflowMenu);
-
-    function setupDragAndDrop() {
-      sections.forEach(section => {
-        section.ondragover = (e) => e.preventDefault();
-        section.ondrop = (e) => {
-          e.preventDefault();
-          if (!dragged) return;
-          const afterElement = getDragAfterElement(section, e.clientY);
-          if (afterElement == null) section.appendChild(dragged);
-          else section.insertBefore(dragged, afterElement);
-          const state = {
-            fav: Array.from(sections[0].children).map(b => b.dataset.file),
-            active: Array.from(sections[1].children).map(b => b.dataset.file),
-            inactive: Array.from(sections[2].children).map(b => b.dataset.file)
-          };
-          if(window.saveStateToServer) window.saveStateToServer(state);
-          dragged = null;
-        };
-      });
-    }
-
-    function getDragAfterElement(container, y) {
-      const draggableElements = [...container.querySelectorAll('.tool-button:not(.dragging)')];
-      return draggableElements.reduce((closest, child) => {
-        const box = child.getBoundingClientRect();
-        const offset = y - box.top - box.height / 2;
-        if (offset < 0 && offset > closest.offset) return { offset: offset, element: child };
-        else return closest;
-      }, { offset: Number.NEGATIVE_INFINITY }).element;
-    }
-
-    // 공지 이력: 새 공지는 맨 아래에 추가. 날짜로부터 7일간만 자동 노출되며, 여러 건이면 위로 슬라이드하며 순환합니다.
-    const NOTICES = [
-      { date: '2026-07-22', text: '[7/22] 메인페이지 디자인 업데이트 · 자동완성 체크 디자인 업데이트' },
-      { date: '2026-07-23', text: '[7/23] 카카오 찜 조회 기능 업데이트' },
-      { date: '2026-08-06', text: '[8/6] 캠페인 엑셀 자동변환기 · 매크로 영업점 충전 도구 삭제' },
-      { date: '2026-08-13', text: '[8/13] 히든키워드 조회 히든/상위키워드 탭 분리 · 플레이스 단가 계산기 UI 정비(트래픽/길찾기 통합, 환불 계산기 개선) · 인덱스 상단 날짜 표시 버그 수정' },
-      { date: '2026-08-18', text: '[8/18] 홈 화면에 네이버 공지 모아보기 추가(네이버메인·플레이스·검색광고·블로그·카페·고객센터 자동 수집, 새로고침 가능)' },
-      { date: '2026-08-20', text: '[8/20] 매크로에 캠페인 취소/삭제 추가(비즈핏 캠페인 취소/반려/삭제, 유입플 환불을 행마다 선택해서 처리)' },
-      { date: '2026-10-01', text: '[10/1] 비즈핏 순위 버튼 삭제로 쇼핑(전체)·플레이스(전체)·⭐순위표 시트 운영 종료 · 순위&통계 카드 정리' },
-      { date: '2026-10-19', text: '[10/19] HigherAD에 플레이스 키워드 시트 카드 추가' },
-      { date: '2026-10-21', text: '[10/21] 메인 바로가기 카드 추가 · 자료실·진행중 중복 체크 메뉴 삭제' },
-      { date: '2026-11-05', text: '[11/5] 순위 그래프 추가(순위표 엑셀을 넣으면 업체별 순위 꺾은선·캠페인 시작일별 구간 보기) · 새 버전 배포 시 새로고침 안내 팝업' },
-      { date: '2026-11-19', text: '[11/19] 미션 진행 상황판에 NP 저장 등급표 탭 추가 · NP 트래픽·NS 단독 등급표 11.19 기준 최신화' },
-      { date: '2026-12-14', text: '[12/14] 키워드 쉼표 병합기에 지울 단어 추가(쉼표로 넣으면 그 단어가 들어간 키워드는 빼고 병합 · 제거된 키워드 목록 따로 표시)' },
-      { date: '2026-12-18', text: '[12/18] 플레이스 단가 계산기 슬롯 프리셋 추가(일 수·일 타수·단가 저장) · 정산 안내 문구 변경(슬롯 금액 = 슬롯 × 일 수 × 단가)' },
-      { date: '2026-12-23', text: '[12/23] 메인 하단에 연차 캘린더 추가(노션 연차 일정 자동 반영 · 달 이동은 오른쪽 위 버튼)' },
-    ];
-
-    function initNoticeTicker() {
-      const el = document.getElementById('noticeText');
-      if (!el) return;
-      const now = new Date();
-      const active = NOTICES
-        .filter(n => (now - new Date(n.date)) / 86400000 <= 7)
-        .sort((a, b) => new Date(b.date) - new Date(a.date));
-      if (active.length === 0) return;
-      let i = 0;
-      el.textContent = active[0].text;
-      if (active.length === 1) return;
-      setInterval(() => {
-        el.style.transform = 'translateY(-100%)';
-        el.style.opacity = '0';
-        setTimeout(() => {
-          i = (i + 1) % active.length;
-          el.style.transition = 'none';
-          el.style.transform = 'translateY(100%)';
-          el.textContent = active[i].text;
-          el.offsetWidth; // reflow
-          el.style.transition = '';
-          el.style.transform = 'translateY(0)';
-          el.style.opacity = '1';
-        }, 400);
-      }, 4000);
-    }
-
-    function updateClock() {
-      const now = new Date();
-      const clock = document.getElementById('naverClock');
-      if(clock) clock.textContent = now.toTimeString().split(' ')[0];
-      const days = ['일','월','화','수','목','금','토'];
-      const disp = document.getElementById('strDate');
-      const mm = String(now.getMonth()+1).padStart(2,'0');
-      const dd = String(now.getDate()).padStart(2,'0');
-      if(disp) disp.textContent = `${now.getFullYear()}.${mm}.${dd} (${days[now.getDay()]})`;
-    }
-
-    // 매크로 코딩창 코드 라인 정의
-    const MACRO_LINES = [
-      `<span class="mc-cmt">// HigherAD Macro Engine v1.0</span>`,
-      `<span class="mc-cmt">// scheduled tasks — Asia/Seoul</span>`,
-      ``,
-      `<span class="mc-kw">import</span> <span class="mc-op">{</span> <span class="mc-var">Schedule</span><span class="mc-op">,</span> <span class="mc-var">Runner</span> <span class="mc-op">}</span> <span class="mc-kw">from</span> <span class="mc-str">'./macro/core.js'</span><span class="mc-op">;</span>`,
-      `<span class="mc-kw">import</span> <span class="mc-op">{</span> <span class="mc-var">db</span> <span class="mc-op">}</span> <span class="mc-kw">from</span> <span class="mc-str">'./hi-tools.js'</span><span class="mc-op">;</span>`,
-      ``,
-      `<span class="mc-kw">const</span> <span class="mc-var">macros</span> <span class="mc-op">=</span> <span class="mc-kw">await</span> <span class="mc-fn">Runner</span><span class="mc-op">.</span><span class="mc-fn">load</span><span class="mc-op">(</span><span class="mc-str">'./macro/manifest.json'</span><span class="mc-op">);</span>`,
-      ``,
-      `<span class="mc-kw">const</span> <span class="mc-var">schedule</span> <span class="mc-op">=</span> <span class="mc-kw">new</span> <span class="mc-fn">Schedule</span><span class="mc-op">({</span>`,
-      `  <span class="mc-var">cron</span><span class="mc-op">:</span>  <span class="mc-str">'0 14 * * 1-5'</span><span class="mc-op">,</span>  <span class="mc-cmt">// 평일 14:00</span>`,
-      `  <span class="mc-var">tz</span><span class="mc-op">:</span>    <span class="mc-str">'Asia/Seoul'</span><span class="mc-op">,</span>`,
-      `  <span class="mc-var">onRun</span><span class="mc-op">:</span> <span class="mc-op">()</span> <span class="mc-op">=></span> <span class="mc-var">macros</span><span class="mc-op">.</span><span class="mc-fn">filter</span><span class="mc-op">(</span><span class="mc-var">m</span> <span class="mc-op">=></span> <span class="mc-var">m</span><span class="mc-op">.</span><span class="mc-var">enabled</span><span class="mc-op">).</span><span class="mc-fn">forEach</span><span class="mc-op">(</span><span class="mc-fn">Runner</span><span class="mc-op">.</span><span class="mc-fn">run</span><span class="mc-op">),</span>`,
-      `<span class="mc-op">});</span>`,
-      ``,
-      `<span class="mc-fn">schedule</span><span class="mc-op">.</span><span class="mc-fn">start</span><span class="mc-op">();</span>`,
-      `<span class="mc-var">console</span><span class="mc-op">.</span><span class="mc-fn">log</span><span class="mc-op">(</span><span class="mc-str">'⚡ macro engine ready'</span><span class="mc-op">);</span>`,
-      ``,
-      `<span class="mc-dim">~</span>`,
-      `<span class="mc-dim">~</span>`,
-      `<span class="mc-dim">~</span>`,
-    ];
-
-    function renderMacroScreen() {
-      const gutter = document.getElementById('macroGutter');
-      const code = document.getElementById('macroCodeArea');
-      if (!gutter || !code) return;
-      gutter.innerHTML = MACRO_LINES.map((_, i) =>
-        `<span>${i + 1}</span>`
-      ).join('');
-      code.innerHTML = MACRO_LINES.map((line, i) =>
-        `<div class="mc-line">${line || '&nbsp;'}${i === MACRO_LINES.length - 1 ? '<span class="macro-cursor"></span>' : ''}</div>`
-      ).join('');
-    }
-
-    function updateMacroClock() {
-      const el = document.getElementById('macroClockSb');
-      if (el) el.textContent = new Date().toTimeString().split(' ')[0];
-    }
-    setInterval(updateMacroClock, 1000);
-
-    function setActiveNavBtn(mode) {
-      document.querySelector('.home-btn').classList.toggle('active', mode === 'home');
-      document.querySelector('.macro-btn').classList.toggle('active', mode === 'macro');
-    }
-
-    window.goHomeMode = function() {
-      document.body.classList.remove('macro-mode');
-      setActiveNavBtn('home');
-      goHome();
-    }
-
-    window.goMacroMode = function() {
-      document.body.classList.add('macro-mode');
-      setActiveNavBtn('macro');
-      goHome();
-      renderMacroScreen();
-    }
-
-    window.toggleSidebar = function() {
-      const sb = document.getElementById('sidebar');
-      const isCollapsed = sb.classList.toggle('collapsed');
-      const pcIcon = document.getElementById('pcToggleIcon');
-      if(pcIcon) pcIcon.textContent = isCollapsed ? 'menu' : 'menu_open';
-      const mobileIcon = document.getElementById('toggleIcon');
-      if(mobileIcon) mobileIcon.textContent = isCollapsed ? 'expand_more' : 'expand_less';
-    }
-    // ── 새 버전 배포 감지 (higher index.html과 같은 방식) ──
-    // GitHub Pages는 배포 때마다 모든 파일 Last-Modified가 배포 시각으로 바뀜 — 지금 화면보다 1분 넘게 새로우면 새로고침 팝업
-    // 도구는 iframe 안이라 그 안의 클릭은 여기까지 안 옴 → 감지 즉시 팝업(5분 주기·탭 복귀·바깥 클릭 때 확인)
-    // 도구 iframe 주소에 ?v=지금 화면 배포 시각을 붙여, 새로고침 후 브라우저 캐시의 옛 도구 페이지를 받지 않게 함
-    const loadedAt = Date.parse(document.lastModified);
-    function withVer(file) { return `${file}?v=${loadedAt}`; }
-    let lastVerCheck = 0, outdated = false;
-    async function checkVersion() {
-      if (outdated || Date.now() - lastVerCheck < 60000) return;
-      lastVerCheck = Date.now();
-      try {
-        const res = await fetch(`index.html?v=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
-        outdated = Date.parse(res.headers.get('Last-Modified')) > loadedAt + 60000;
-        if (outdated) showReloadNotice();
-      } catch {}
-    }
-    function showReloadNotice() {
-      if (document.getElementById('reload-notice')) return;
-      const el = document.createElement('div');
-      el.id = 'reload-notice';
-      el.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center';
-      el.innerHTML = `<div style="background:#fff;border-radius:12px;padding:24px 28px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;line-height:1.6">
-        <b style="font-size:16px">새 버전이 배포되었습니다</b><br>업데이트를 적용하려면 새로고침해 주세요.<br>
-        <button onclick="location.replace(location.pathname + '?v=' + Date.now())" style="margin-top:14px;padding:8px 20px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer">새로고침</button></div>`;
-      document.body.appendChild(el);
-    }
-    document.addEventListener('click', checkVersion, true);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
-    setInterval(checkVersion, 5 * 60000);
+    LINKS.filter(l => l.badge).forEach(l => onValue(ref(db, l.badge), (snap) => {
+      l.tag = String(snap.val()) === getTodayYYMMDD() ? 'update' : '';
+      renderLists();
+      renderMy();
+    }));
   </script>
 <script src="date-short.js"></script>
 </body>

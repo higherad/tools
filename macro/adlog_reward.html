@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ADLOG 리워드그룹 순위 다운로드</title>
+<title>경쟁사 데이터</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', -apple-system, sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 32px 20px; }
+  body { font-family: Pretendard, system-ui, sans-serif; background: #f4f5f9; color: #141a2e; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 32px 20px; }
 
   .main-card {
     width: 100%; max-width: 680px;
@@ -16,7 +16,7 @@
 
   .card-top {
     padding: 28px 32px 24px;
-    border-bottom: 1px solid #e8eaf0;
+    border-bottom: 1px solid #e4e7ef;
   }
 
   .flow-steps {
@@ -30,24 +30,24 @@
   .step-icon {
     width: 44px; height: 44px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 20px; background: #f8f9fb; border: 2px solid #e2e8f0;
+    font-size: 20px; background: #f7f8fb; border: 2px solid #e4e7ef;
     transition: all 0.3s;
   }
-  .step-icon.active { background: #f3e8ff; border-color: #7c3aed; }
+  .step-icon.active { background: #f2edfb; border-color: #6a3bb5; }
   .step-icon.done   { background: #e8f5e9; border-color: #2e7d32; }
   .step-icon.error  { background: #ffebee; border-color: #c53030; }
-  .step-label { font-size: 11px; font-weight: 600; color: #718096; text-align: center; }
-  .step-arrow { font-size: 16px; color: #cbd5e0; flex-shrink: 0; margin: 0 4px; padding-bottom: 20px; }
+  .step-label { font-size: 11px; font-weight: 600; color: #5f6880; text-align: center; }
+  .step-arrow { font-size: 16px; color: #c9cfde; flex-shrink: 0; margin: 0 4px; padding-bottom: 20px; }
 
   .run-btn {
     width: 100%; padding: 16px; border: none; border-radius: 10px;
     font-size: 16px; font-weight: 800; cursor: pointer;
-    background: #7c3aed; color: #fff;
-    transition: all 0.2s; letter-spacing: 0.3px;
+    background: #6a3bb5; color: #fff;
+    transition: all 0.2s;
     display: flex; align-items: center; justify-content: center; gap: 8px;
   }
-  .run-btn:hover:not(:disabled) { background: #6d28d9; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(124,58,237,0.3); }
-  .run-btn:disabled { background: #a0aec0; cursor: not-allowed; transform: none; box-shadow: none; }
+  .run-btn:hover:not(:disabled) { background: #7f52cc; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(106,59,181,.25); }
+  .run-btn:disabled { background: #b4bbcd; cursor: not-allowed; transform: none; box-shadow: none; }
   .run-btn.running { background: #37474f; }
   .run-btn.success { background: #2e7d32; }
   .run-btn.error   { background: #c53030; }
@@ -61,13 +61,13 @@
 
   .status-bar {
     margin-top: 14px; padding: 10px 14px;
-    background: #f8f9fb; border-radius: 8px;
-    font-size: 13px; color: #4a5568;
+    background: #f7f8fb; border-radius: 8px;
+    font-size: 13px; color: #465069;
     display: flex; align-items: center; gap: 8px;
     min-height: 40px;
   }
-  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e0; flex-shrink: 0; }
-  .status-dot.running { background: #7c3aed; animation: pulse 1s ease-in-out infinite; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #c9cfde; flex-shrink: 0; }
+  .status-dot.running { background: #6a3bb5; animation: pulse 1s ease-in-out infinite; }
   .status-dot.success { background: #2e7d32; }
   .status-dot.error   { background: #c53030; }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
@@ -77,21 +77,21 @@
   }
   .log-toggle {
     padding: 14px 0 10px;
-    font-size: 12px; font-weight: 600; color: #a0aec0;
+    font-size: 12px; font-weight: 600; color: #6d7690;
     cursor: pointer; display: flex; align-items: center; gap: 6px;
-    user-select: none; border-top: 1px solid #e8eaf0;
+    user-select: none; border-top: 1px solid #e4e7ef;
   }
-  .log-toggle:hover { color: #718096; }
+  .log-toggle:hover { color: #5f6880; }
   .log-area {
-    background: #1a202c; border-radius: 10px; padding: 14px 16px;
+    background: #141a2e; border-radius: 10px; padding: 14px 16px;
     height: 320px; overflow-y: auto;
     font-family: 'Consolas', 'Monaco', monospace; font-size: 12px; line-height: 1.8;
     display: none;
   }
   .log-area.open { display: block; }
   .log-line    { display: flex; gap: 10px; }
-  .log-time    { color: #4a5568; flex-shrink: 0; }
-  .log-msg     { color: #e2e8f0; }
+  .log-time    { color: #465069; flex-shrink: 0; }
+  .log-msg     { color: #e4e7ef; }
   .log-success .log-msg { color: #68d391; }
   .log-fail    .log-msg { color: #fc8181; }
   .log-info    .log-msg { color: #b794f4; }
@@ -107,23 +107,23 @@
 
   .sheet-link {
     margin-top: 14px; padding: 10px 14px;
-    background: #faf5ff; border: 1px solid #e9d8fd; border-radius: 8px;
-    font-size: 12px; color: #6b21a8;
+    background: #f2edfb; border: 1px solid #d9caf0; border-radius: 8px;
+    font-size: 12px; color: #6a3bb5;
     display: flex; align-items: center; gap: 6px;
   }
-  .sheet-link a { color: #7c3aed; font-weight: 600; text-decoration: none; }
+  .sheet-link a { color: #6a3bb5; font-weight: 600; text-decoration: none; }
   .sheet-link a:hover { text-decoration: underline; }
 
   .page-header {
     width: 100%; max-width: 680px;
-    background: linear-gradient(135deg, #3b0764 0%, #7c3aed 100%);
+    background: #6a3bb5;
     color: #fff; padding: 20px 28px;
     border-radius: 16px 16px 0 0;
     display: flex; align-items: center; gap: 14px;
     box-shadow: 0 2px 12px rgba(0,0,0,0.1);
   }
   .page-header-icon { font-size: 28px; }
-  .page-header h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+  .page-header h1 { font-size: 19px; font-weight: 700; }
   .page-header p  { font-size: 12px; opacity: 0.75; margin-top: 2px; }
 
   @media (max-width: 500px) {
@@ -135,14 +135,15 @@
     .page-header h1 { font-size: 16px; }
   }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 
 <div class="page-header">
-  <span class="page-header-icon">🎯</span>
+  <span class="page-header-icon mi" aria-hidden="true">query_stats</span>
   <div>
-    <h1>ADLOG 리워드그룹 순위 다운로드</h1>
-    <p>리워드 그룹 순위 체크 · 구글 시트 업로드</p>
+    <h1>경쟁사 데이터</h1>
+    <p>애드로그 리워드그룹 순위를 내려받아 구글 시트에 올리고 분석 시트를 만듭니다.</p>
   </div>
 </div>
 
@@ -151,22 +152,22 @@
 
     <div class="flow-steps">
       <div class="step">
-        <div class="step-icon" id="step1-icon">🔐</div>
+        <div class="step-icon" id="step1-icon"><span class="mi" aria-hidden="true">lock</span></div>
         <div class="step-label">ADLOG<br>로그인</div>
       </div>
       <div class="step-arrow">→</div>
       <div class="step">
-        <div class="step-icon" id="step2-icon">📥</div>
+        <div class="step-icon" id="step2-icon"><span class="mi" aria-hidden="true">download</span></div>
         <div class="step-label">그룹 선택<br>다운로드</div>
       </div>
       <div class="step-arrow">→</div>
       <div class="step">
-        <div class="step-icon" id="step3-icon">📤</div>
+        <div class="step-icon" id="step3-icon"><span class="mi" aria-hidden="true">upload</span></div>
         <div class="step-label">시트<br>업로드</div>
       </div>
       <div class="step-arrow">→</div>
       <div class="step">
-        <div class="step-icon" id="step4-icon">📊</div>
+        <div class="step-icon" id="step4-icon"><span class="mi" aria-hidden="true">table_chart</span></div>
         <div class="step-label">분석 시트<br>생성</div>
       </div>
     </div>
@@ -184,7 +185,7 @@
     <div class="result-summary" id="result-summary"></div>
 
     <div class="sheet-link">
-      📊 업로드 대상:
+      업로드 대상:
       <a href="https://docs.google.com/spreadsheets/d/1y1toRMjOSTrFNofklZB_3qsm8rreP1PBcvhb-tCMWG0" target="_blank">
         리워드 순위 시트 (adlog 탭)
       </a>

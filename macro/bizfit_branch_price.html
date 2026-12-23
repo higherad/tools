@@ -3,89 +3,87 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BizFit 지사 단가 관리</title>
+<title>지사 단가 관리</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', -apple-system, sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+  body { font-family: Pretendard, system-ui, sans-serif; background: #f4f5f9; color: #141a2e; min-height: 100vh; }
 
   .container { max-width: 1000px; margin: 24px auto; padding: 0 20px; display: flex; flex-direction: column; gap: 18px; }
 
-  .top-bar h1 { font-size: 18px; font-weight: 800; color: #1a202c; }
+  .top-bar h1 { font-size: 18px; font-weight: 800; color: #141a2e; }
 
   .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); overflow: hidden; }
   .card-header {
-    background: #f8f9fb; padding: 13px 18px; border-bottom: 1px solid #e8eaf0;
+    background: #f7f8fb; padding: 13px 18px; border-bottom: 1px solid #e4e7ef;
     display: flex; align-items: center; justify-content: space-between;
   }
-  .card-title { font-size: 13px; font-weight: 700; color: #2d3748; display: flex; align-items: center; gap: 7px; }
+  .card-title { font-size: 13px; font-weight: 700; color: #141a2e; display: flex; align-items: center; gap: 7px; }
   .card-body { padding: 18px; }
 
   .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 640px) { .action-grid { grid-template-columns: 1fr; } }
 
   .action-card {
-    border: 1.5px solid #e8eaf0; border-radius: 12px; padding: 20px;
+    border: 1.5px solid #e4e7ef; border-radius: 12px; padding: 20px;
     display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
   }
   .action-icon { font-size: 26px; align-self: center; }
-  .action-title { font-size: 15px; font-weight: 800; color: #1a202c; align-self: center; }
-  .action-desc { font-size: 12.5px; color: #718096; line-height: 1.5; text-align: center; align-self: center; }
+  .action-title { font-size: 15px; font-weight: 800; color: #141a2e; align-self: center; }
+  .action-desc { font-size: 12.5px; color: #5f6880; line-height: 1.5; text-align: center; align-self: center; }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     padding: 9px 18px; border-radius: 7px; font-size: 13px; font-weight: 700;
     cursor: pointer; border: none; transition: all 0.15s; width: 100%;
   }
-  .btn-teal     { background: #00897b; color: #fff; }
-  .btn-teal:hover { background: #00695c; }
-  .btn-teal:disabled { background: #a0aec0; cursor: not-allowed; }
+  .btn-teal     { background: #16234f; color: #fff; }
+  .btn-teal:hover { background: #30438a; }
+  .btn-teal:disabled { background: #b4bbcd; cursor: not-allowed; }
 
-  .btn-blue     { background: #1565c0; color: #fff; }
-  .btn-blue:hover { background: #0d47a1; }
-  .btn-blue:disabled { background: #a0aec0; cursor: not-allowed; }
+  .btn-blue     { background: #16234f; color: #fff; }
+  .btn-blue:hover { background: #30438a; }
+  .btn-blue:disabled { background: #b4bbcd; cursor: not-allowed; }
 
-  .btn-purple     { background: #6d28d9; color: #fff; }
-  .btn-purple:hover { background: #5b21b6; }
-  .btn-purple:disabled { background: #a0aec0; cursor: not-allowed; }
+  .btn-purple     { background: #fff; color: #16234f; border: 1.5px solid #16234f; }
+  .btn-purple:hover { background: #eef1fa; }
+  .btn-purple:disabled { background: #b4bbcd; color: #fff; border-color: transparent; cursor: not-allowed; }
 
   /* 로그 */
   .log-area {
-    background: #1a202c; border-radius: 10px; padding: 12px 14px; height: 320px;
+    background: #141a2e; border-radius: 10px; padding: 12px 14px; height: 320px;
     overflow-y: auto; font-family: 'Consolas', 'Monaco', monospace; font-size: 12px; line-height: 1.7;
   }
   .log-line    { display: flex; gap: 10px; }
-  .log-time    { color: #4a5568; flex-shrink: 0; }
-  .log-msg     { color: #e2e8f0; white-space: pre-wrap; word-break: break-all; }
+  .log-time    { color: #465069; flex-shrink: 0; }
+  .log-msg     { color: #e4e7ef; white-space: pre-wrap; word-break: break-all; }
   .log-success .log-msg { color: #68d391; }
   .log-fail    .log-msg { color: #fc8181; }
   .log-info    .log-msg { color: #4fd1c5; }
   .log-warn    .log-msg { color: #f6e05e; }
 
   .badge { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: 700; }
-  .badge-teal { background: #e0f2f1; color: #00695c; border: 1px solid #b2dfdb; }
+  .badge-teal { background: #eef1fa; color: #24346b; border: 1px solid #cfd6ec; }
 
   .branch-input-wrap { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
-  .branch-input-wrap label { font-size: 12px; font-weight: 700; color: #718096; }
+  .branch-input-wrap label { font-size: 12px; font-weight: 700; color: #5f6880; }
   .branch-input-wrap input {
-    border: 1.5px solid #e2e8f0; border-radius: 7px; padding: 8px 10px;
+    border: 1.5px solid #e4e7ef; border-radius: 7px; padding: 8px 10px;
     font-size: 13px; outline: none; transition: border-color 0.2s;
   }
-  .branch-input-wrap input:focus { border-color: #00897b; }
+  .branch-input-wrap input:focus { border-color: #16234f; }
   .branch-input-wrap .hint { font-size: 11px; color: #e53e3e; font-weight: 700; }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 
 <div class="container">
 
-  <div class="top-bar">
-    <h1>💰 BizFit 지사 단가 관리</h1>
-  </div>
+  <header class="tool-head"><h1><span class="mi" aria-hidden="true">payments</span>지사 단가 관리 <span class="badge badge-teal" id="server-status">연결 확인 중...</span></h1><p>비즈핏 지사별 등급 단가를 구글 시트로 가져오고, 시트에서 고친 단가를 비즈핏에 적용합니다.</p></header>
 
   <div class="card">
     <div class="card-header">
-      <span class="card-title">⚙️ 작업 선택</span>
-      <span class="badge badge-teal" id="server-status">연결 확인 중...</span>
+      <span class="card-title">작업 선택</span>
     </div>
     <div class="card-body">
       <div class="branch-input-wrap">
@@ -95,18 +93,18 @@
       </div>
       <div class="action-grid">
         <div class="action-card">
-          <div class="action-icon">📥</div>
+          <div class="action-icon mi" aria-hidden="true">download</div>
           <div class="action-title">수집</div>
           <div class="action-desc">BizFit 어드민의 지사별 등급 단가를 읽어 구글 시트에 업로드합니다.</div>
-          <button class="btn btn-teal" id="btn-collect" onclick="runJob('collect')">📥 수집 실행</button>
+          <button class="btn btn-teal" id="btn-collect" onclick="runJob('collect')">수집 실행</button>
         </div>
         <div class="action-card">
-          <div class="action-icon">📤</div>
+          <div class="action-icon mi" aria-hidden="true">upload</div>
           <div class="action-title">변경</div>
           <div class="action-desc">구글 시트에서 수정한 단가 값을 BizFit 어드민에 반영합니다.</div>
           <div style="display:flex; gap:8px; width:100%;">
-            <button class="btn btn-blue" id="btn-update-now" onclick="runJob('update_now')" style="flex:1;">⚡ 즉시 적용</button>
-            <button class="btn btn-purple" id="btn-update-reserve" onclick="runJob('update_reserve')" style="flex:1;">🌙 익일 적용</button>
+            <button class="btn btn-blue" id="btn-update-now" onclick="runJob('update_now')" style="flex:1;">즉시 적용</button>
+            <button class="btn btn-purple" id="btn-update-reserve" onclick="runJob('update_reserve')" style="flex:1;">익일 적용</button>
           </div>
         </div>
       </div>
@@ -115,7 +113,7 @@
 
   <!-- 로그 카드 -->
   <div class="card">
-    <div class="card-header"><span class="card-title">📝 로그</span></div>
+    <div class="card-header"><span class="card-title">로그</span></div>
     <div class="card-body" style="padding:12px 18px;">
       <div class="log-area" id="log-area">
         <div class="log-line log-info">
@@ -146,9 +144,9 @@ function addLog(msg, type = '') {
 }
 
 const JOBS = {
-  collect:        { endpoint: '/run-collect', label: '수집',      btnId: 'btn-collect',        btnText: '📥 수집 실행' },
-  update_now:      { endpoint: '/run-update', label: '즉시 적용', btnId: 'btn-update-now',      btnText: '⚡ 즉시 적용',  apply_mode: 'now' },
-  update_reserve:  { endpoint: '/run-update', label: '익일 적용', btnId: 'btn-update-reserve',  btnText: '🌙 익일 적용',  apply_mode: 'reserve' },
+  collect:        { endpoint: '/run-collect', label: '수집',      btnId: 'btn-collect',        btnText: '수집 실행' },
+  update_now:      { endpoint: '/run-update', label: '즉시 적용', btnId: 'btn-update-now',      btnText: '즉시 적용',  apply_mode: 'now' },
+  update_reserve:  { endpoint: '/run-update', label: '익일 적용', btnId: 'btn-update-reserve',  btnText: '익일 적용',  apply_mode: 'reserve' },
 };
 
 let running = false;

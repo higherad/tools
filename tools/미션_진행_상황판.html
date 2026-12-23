@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>📊 비즈핏 통합 상황판</title>
+    <title>미션 진행 상황판</title>
     <style>
         :root {
-            --primary: #2e7d32;
-            --primary-light: #e8f5e9;
-            --bg: #f0f2f5;
+            --primary: #16234f;
+            --primary-light: #eef1fa;
+            --bg: #f4f5f9;
             --white: #ffffff;
-            --border: #e0e0e0;
+            --border: #e4e7ef;
         }
 
         body { background: var(--bg); margin: 0; padding: 20px; font-family: 'Pretendard', sans-serif; color: #333; }
         .container { max-width: 1600px; margin: 0 auto; }
-        h1 { color: var(--primary); margin-bottom: 24px; font-size: 24px; text-align: center; }
+        h1 { color: var(--primary); margin: 4px 0 16px; }
 
         /* 탭 래퍼 */
         .tab-wrapper {
@@ -29,7 +29,7 @@
         /* 탭 헤더 바 */
         .tab-bar {
             display: flex;
-            background: #f6f8f6;
+            background: #f7f8fb;
             border-bottom: 2px solid var(--border);
         }
 
@@ -42,7 +42,7 @@
             margin-bottom: -2px;
             font-size: 15px;
             font-weight: 600;
-            color: #888;
+            color: #5f6880;
             cursor: pointer;
             transition: all 0.2s;
             display: flex;
@@ -91,8 +91,8 @@
         .full-btn {
             padding: 6px 14px;
             font-size: 12px;
-            background: #f0f4f0;
-            border: 1px solid #d0ddd0;
+            background: #eef1fa;
+            border: 1px solid #cfd6ec;
             border-radius: 6px;
             cursor: pointer;
             color: var(--primary);
@@ -110,28 +110,30 @@
             display: block;
         }
 
-        .footer-info { margin-top: 16px; font-size: 13px; color: #888; text-align: center; }
-    </style>
+        .footer-info { margin-top: 16px; font-size: 13px; color: #5f6880; text-align: center; }
+    @media (max-width: 600px) { body { padding: 10px; } h1 { margin: 6px 0 14px; font-size: 20px; } .tab-bar { flex-wrap: wrap; } .tab-btn { flex: 1 1 50%; padding: 12px 8px; font-size: 14px; } }
+</style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 
 <div class="container">
-    <h1>🍀 비즈핏 통합 상황판</h1>
+    <header class="tool-head"><h1><span class="mi" aria-hidden="true">assignment</span>미션 진행 상황판</h1><p>NP·NS 등급표를 탭으로 바꿔 가며 봅니다. 크게 보려면 오른쪽 위 새창으로 버튼을 누르세요.</p></header>
 
     <div class="tab-wrapper">
 
         <!-- 탭 버튼 -->
         <div class="tab-bar">
-            <button class="tab-btn active" onclick="switchTab(0)">📒 NP 트래픽</button>
-            <button class="tab-btn" onclick="switchTab(1)">📒 NP 저장</button>
-            <button class="tab-btn" onclick="switchTab(2)">📒 NS 단독</button>
-            <button class="tab-btn" onclick="switchTab(3)">📒 NS 가격비교</button>
+            <button class="tab-btn active" onclick="switchTab(0)">NP 트래픽</button>
+            <button class="tab-btn" onclick="switchTab(1)">NP 저장</button>
+            <button class="tab-btn" onclick="switchTab(2)">NS 단독</button>
+            <button class="tab-btn" onclick="switchTab(3)">NS 가격비교</button>
         </div>
 
         <!-- 탭 패널 1 -->
         <div class="tab-panel active" id="panel-0">
             <div class="panel-toolbar">
-                <span class="panel-title">📒 NP 트래픽</span>
+                <span class="panel-title">NP 트래픽</span>
                 <a class="full-btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQEuZFsSOzKIr6-ic-QNVL1nG3J6wDS4MP2oZ0YeV5GckoInyiwcOki1X2H2S1eDR4ImrQGEq8fsOuZ/pubhtml?gid=769391246&single=true&widget=false&chrome=false" target="_blank">새창으로 ↗</a>
             </div>
             <iframe class="sheet-frame" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vQEuZFsSOzKIr6-ic-QNVL1nG3J6wDS4MP2oZ0YeV5GckoInyiwcOki1X2H2S1eDR4ImrQGEq8fsOuZ/pubhtml?gid=769391246&single=true&widget=false&chrome=false"></iframe>
@@ -140,7 +142,7 @@
         <!-- 탭 패널 2 -->
         <div class="tab-panel" id="panel-1">
             <div class="panel-toolbar">
-                <span class="panel-title">📒 NP 저장</span>
+                <span class="panel-title">NP 저장</span>
                 <a class="full-btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQUMdrspyXVLRHY_UVwatpH1vaRtmkYS99Ywm9Iot-lLzDRArNMKMeqV_zrwmy8HQI52EGKbKqJeohd/pubhtml?gid=2021459877&single=true&widget=false&chrome=false" target="_blank">새창으로 ↗</a>
             </div>
             <iframe class="sheet-frame" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vQUMdrspyXVLRHY_UVwatpH1vaRtmkYS99Ywm9Iot-lLzDRArNMKMeqV_zrwmy8HQI52EGKbKqJeohd/pubhtml?gid=2021459877&single=true&widget=false&chrome=false"></iframe>
@@ -149,7 +151,7 @@
         <!-- 탭 패널 3 -->
         <div class="tab-panel" id="panel-2">
             <div class="panel-toolbar">
-                <span class="panel-title">📒 NS 단독</span>
+                <span class="panel-title">NS 단독</span>
                 <a class="full-btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vTQ1w3-bw9siJ0fk_TWdUqyCSAEynTd9OfVPAnKfrgMp619WmxzWL80gF90b6pwx05NqU5qI2ttooI3/pubhtml?gid=57249928&single=true&widget=false&chrome=false" target="_blank">새창으로 ↗</a>
             </div>
             <iframe class="sheet-frame" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vTQ1w3-bw9siJ0fk_TWdUqyCSAEynTd9OfVPAnKfrgMp619WmxzWL80gF90b6pwx05NqU5qI2ttooI3/pubhtml?gid=57249928&single=true&widget=false&chrome=false"></iframe>
@@ -158,15 +160,13 @@
         <!-- 탭 패널 4 -->
         <div class="tab-panel" id="panel-3">
             <div class="panel-toolbar">
-                <span class="panel-title">📒 NS 가격비교</span>
+                <span class="panel-title">NS 가격비교</span>
                 <a class="full-btn" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vSQWhCJ8Fvo5e13BLNRp0azF03nd1LkY2FsQ7dK8CspQHh8MV_l36Q2loupb6_oAzfZCVO8bPeQ5r8O/pubhtml?gid=1347060122&single=true&widget=false&chrome=false" target="_blank">새창으로 ↗</a>
             </div>
             <iframe class="sheet-frame" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vSQWhCJ8Fvo5e13BLNRp0azF03nd1LkY2FsQ7dK8CspQHh8MV_l36Q2loupb6_oAzfZCVO8bPeQ5r8O/pubhtml?gid=1347060122&single=true&widget=false&chrome=false"></iframe>
         </div>
 
     </div><!-- /.tab-wrapper -->
-
-    <p class="footer-info">※ 탭을 클릭하면 해당 상황판으로 전환됩니다. 오른쪽 상단 버튼으로 새창에서 볼 수 있습니다.</p>
 </div>
 
 <script>
