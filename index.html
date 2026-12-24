@@ -319,6 +319,9 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
+    // 이름은 브라우저에 저장해 둔 값으로 바로 표시(DB에서 받으면 갱신)
+    const showName = (name) => { $('userBtn').textContent = name ? name + '님' : ''; };
+    showName(localStorage.getItem('ha_name'));
     const esc = (t) => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     const icon = (n) => `<span class="material-symbols-outlined" aria-hidden="true">${n}</span>`;
     const isMobile = () => window.innerWidth <= 768;
@@ -726,14 +729,15 @@
 
     // 2. 유저 데이터 로드 및 실시간 동기화
     async function initUserData() {
-      document.querySelectorAll('.display-user').forEach(el => el.textContent = currentUserId + "님"); // 이름 로드 후 교체됨
       await listsReady;
       onValue(ref(db, 'users/' + currentUserId), (snapshot) => {
         const data = snapshot.val() || {};
-        if (data.name) document.querySelectorAll('.display-user').forEach(el => el.textContent = data.name + "님");
+        showName(data.name || currentUserId);
+        localStorage.setItem('ha_name', data.name || '');
         setShortcuts(data);
       }, (err) => {
         console.error('유저 데이터 구독 실패', err);
+        showName(localStorage.getItem('ha_name') || currentUserId);
         setShortcuts({});
       });
     }
@@ -925,6 +929,7 @@
     window.handleLogout = () => {
       if(confirm("로그아웃 하시겠습니까?")) {
         localStorage.removeItem('ha_user');
+        localStorage.removeItem('ha_name');
         sessionStorage.removeItem('tabs');
         signOut(firebaseAuth).catch(() => {});
         location.replace("login.html");

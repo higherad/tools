@@ -130,6 +130,7 @@
         // (RTDB users 규칙이 이 세션을 검사함)
         if (result.token) await signInWithCustomToken(firebaseAuth, result.token);
         localStorage.setItem('ha_user', id);
+        localStorage.setItem('ha_name', result.name || '');
         location.href = './';
       } else {
         alert("아이디 또는 비밀번호가 올바르지 않습니다.");
