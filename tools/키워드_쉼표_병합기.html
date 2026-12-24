@@ -1,366 +1,137 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>키워드 쉼표 병합기</title>
-
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕳️</text></svg>">
-
-  <style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>키워드 쉼표 병합기</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; }
+  [hidden] { display: none !important; }
   /* 숫자 입력 화살표(스피너) 제거 */
   input[type=number]::-webkit-outer-spin-button,
   input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
   input[type=number] { -moz-appearance:textfield; appearance:textfield; }
-    :root {
-      --primary: #16234f;
-      --primary-hover: #30438a;
-      --split-color: #16234f;
-      --secondary: #5f6880;
-      --bg: #f7f8fb;
-      --card-bg: #ffffff;
-      --text-main: #141a2e;
-      --text-sub: #5f6880;
-      --border: #e4e7ef;
-    }
+  button { border: 0; background: none; color: inherit; cursor: pointer; }
 
-    body {
-      font-family: 'Pretendard', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text-main);
-      margin: 0;
-      padding: 28px 20px;
-      line-height: 1.5;
-    }
+  #app { max-width: 1180px; margin: 0 auto; --line: #e4e7ef; --navy: #16234f; --sub: #5f6880; }
+  #app .sheet { border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  #app button:focus-visible { outline: 2px solid #f2611c; outline-offset: 1px; }
 
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
+  /* 지울 단어 (병합·분리 공용) */
+  .cut { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); font-size: 16px; font-weight: 700; }
+  #app #remove-words { flex: 1; min-width: 0; height: 28px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 15px; font-weight: 400; color: #141a2e; outline: 0; }
+  .cut:focus-within, .box:focus-within { background: #f9faff; }
+  .cut:focus-within { border-radius: 14px 14px 0 0; }
+  .cut small { font-size: 13px; font-weight: 400; color: var(--sub); }
+  #app ::placeholder { color: #8b93a8; }
 
-    header {
-      margin-bottom: 18px;
-    }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols > :nth-child(even) { border-left: 1px solid var(--line); }
+  .box { padding: 20px; }
+  .h { display: flex; align-items: center; gap: 7px; min-height: 28px; }
+  .h strong { font-size: 16px; font-weight: 700; }
+  .h span { font-size: 13px; color: var(--sub); }
+  .h .bad { font-weight: 600; color: #c0392b; }
+  .h button { margin-left: auto; padding: 4px 0; font-size: 13px; font-weight: 600; color: var(--sub); }
+  .h button:hover { color: var(--navy); }
+  #app textarea { display: block; width: 100%; height: 230px; margin-top: 10px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.85; color: #141a2e; resize: none; outline: 0; }
 
-    header h1 {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--primary);
-      margin: 0 0 8px;
-    }
+  .run { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 14px 14px 14px 20px; border-top: 1px solid var(--line); }
+  .run label { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--sub); white-space: nowrap; }
+  #app :is(.run, .row) input { padding: 0; border: 0; background: #f1f3f8; box-shadow: none; text-align: center; font-weight: 700; color: var(--navy); outline: 0; }
+  #app :is(.run, .row) input:focus { box-shadow: inset 0 0 0 1px var(--navy); }
+  #app .run input { width: 64px; height: 46px; border-radius: 10px; font-size: 16px; }
+  #random-toggle { height: 32px; margin-right: auto; padding: 0 13px; border-radius: 99px; background: #f1f3f8; font-size: 13px; font-weight: 600; color: var(--sub); }
+  #random-toggle[aria-pressed=true] { background: var(--navy); color: #fff; }
+  .go { height: 46px; min-width: 100px; padding: 0 24px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 700; }
+  .go:hover { background: #30438a; }
 
-    header p {
-      color: var(--text-sub);
-      font-size: 14px;
-    }
+  .r-top { display: flex; align-items: center; gap: 8px; margin-top: 28px; padding: 0 4px 10px; }
+  .r-top strong { font-size: 18px; font-weight: 700; }
+  .r-top em { font-style: normal; font-size: 15px; font-weight: 600; color: var(--sub); }
+  .r-top .copy { margin-left: auto; }
+  .copy { flex-shrink: 0; height: 34px; padding: 0 15px; border-radius: 8px; background: #eef1fa; font-size: 14px; font-weight: 600; color: var(--navy); }
+  .copy:hover { background: #dde3f4; }
+  #app .copy.done { background: #0a7a58; color: #fff; }
+  .row { display: grid; grid-template-columns: 92px 96px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 14px 12px 20px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row b { font-size: 15px; font-weight: 700; }
+  .row label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
+  #app .row input { width: 50px; height: 34px; border-radius: 8px; font-size: 15px; }
+  .row p { margin: 0; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+  .row p:empty::before { content: '비어 있음'; color: #8b93a8; }
+  .words { columns: 4; column-gap: 24px; max-height: 420px; padding: 14px 20px; overflow-y: auto; font-size: 14px; line-height: 1.9; }
+  .words div { break-inside: avoid; overflow-wrap: anywhere; }
+  .removed { color: var(--sub); text-decoration: line-through; text-decoration-color: #b9c0d2; }
 
-    .two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      align-items: stretch;
-    }
-
-    @media (max-width: 680px) {
-      .two-col { grid-template-columns: 1fr; }
-    }
-
-    .main-card {
-      background: var(--card-bg);
-      padding: 24px;
-      border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-      border: 1px solid var(--border);
-    }
-
-    .section-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin: 0 0 16px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--border);
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: var(--text-main);
-    }
-
-    textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      transition: all 0.2s;
-      outline: none;
-      resize: none;
-    }
-
-    #keywords {
-      height: 160px;
-      margin-bottom: 20px;
-    }
-
-    #split-card {
-      display: flex;
-      flex-direction: column;
-    }
-
-    #split-keywords {
-      height: 160px;
-      margin-bottom: 8px;
-    }
-
-    .config-grid {
-      display: flex;
-      gap: 12px;
-      align-items: flex-end;
-      flex-wrap: wrap;
-    }
-
-    .input-group {
-      flex: 1;
-      min-width: 100px;
-    }
-
-    input[type="number"] {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      height: 42px;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 8px;
-      flex: 1.5;
-      min-width: 180px;
-    }
-
-    .split-btn-row {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: 20px;
-    }
-
-    .split-btn-row button {
-      min-width: 110px;
-      flex: none;
-    }
-
-    button {
-      height: 42px;
-      flex: 1;
-      padding: 0 16px;
-      border-radius: 8px;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-size: 14px;
-      white-space: nowrap;
-    }
-
-    button#convert { background: var(--primary); color: white; }
-    button#convert:hover { background: var(--primary-hover); }
-    button#clear { background: #eef0f6; color: var(--secondary); }
-    button#clear:hover { background: #e4e7ef; }
-    button#split { background: var(--split-color); color: white; }
-    button#split:hover { background: #30438a; }
-    button#split-clear { background: #eef0f6; color: var(--secondary); }
-    button#split-clear:hover { background: #e4e7ef; }
-    .ha-info { position: relative; top: -1px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 15px; height: 15px; border-radius: 50%; border: 1px solid #94a3b8; color: #5f6880; font-size: 10px; font-weight: 700; cursor: help; outline: none; }
-    .ha-info::before { content: 'i'; }
-    .ha-info:hover::after, .ha-info:focus::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 10; white-space: pre; background: #141a2e; color: #fff; font-size: 12px; font-weight: 400; line-height: 1.6; padding: 8px 10px; border-radius: 6px; }
-    #remove-card { grid-column: 1 / -1; padding: 16px 24px; }
-    #remove-words { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; height: 42px; outline: none; }
-
-    .label-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .label-row label { margin-bottom: 0; }
-
-    #random-toggle {
-      height: 28px;
-      flex: none;
-      padding: 0 12px;
-      font-size: 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #eef0f6;
-      color: var(--secondary);
-    }
-    #random-toggle.active { background: var(--primary); color: white; border-color: var(--primary); }
-
-    #info, #split-info {
-      font-size: 12px;
-      text-align: right;
-      color: var(--text-sub);
-    }
-
-    #info { margin-top: 8px; }
-    #split-info { margin-bottom: 8px; min-height: 18px; }
-
-    .copy-btn {
-      height: 32px;
-      padding: 0 12px;
-      font-size: 12px;
-      background: #eef1fa;
-      color: var(--primary);
-      border-radius: 6px;
-      flex: none;
-    }
-
-    .copy-btn.split-copy {
-      background: #eef1fa;
-      color: var(--split-color);
-    }
-
-    /* 결과 영역 */
-    #results {
-      margin-top: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .group-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .group-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .group-title {
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--primary);
-    }
-
-    .group-title.split { color: var(--split-color); }
-
-    .group-info-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .group-info-row span { font-size: 12px; color: var(--text-sub); }
-    .group-info-row input { width: 60px; height: 30px; padding: 4px 8px; font-size: 13px; }
-
-    .result-area {
-      font-family: monospace;
-      font-size: 13px;
-      background: #f7f8fb;
-      color: #334155;
-      line-height: 1.5;
-      resize: vertical;
-    }
-
-    .result-area.merge { height: 60px; }
-    .result-area.split { height: 200px; }
-  </style>
+  @media (max-width: 760px) {
+    body { padding: 12px; }
+    .cut { flex-wrap: wrap; gap: 6px 12px; }
+    .cut small { order: 1; width: 100%; }
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .cols > * + * { border-top: 1px solid var(--line); }
+    .cols > :nth-child(even) { border-left: 0; }
+    .cols > :nth-child(1) { order: 0; } .cols > :nth-child(3) { order: 1; } .cols > :nth-child(2) { order: 2; } .cols > :nth-child(4) { order: 3; }
+    #app textarea, #app #remove-words, #app .row input { font-size: 16px; }
+    #app textarea { height: 150px; }
+    .run { flex-wrap: wrap; justify-content: flex-start; padding: 14px; }
+    .run label { gap: 6px; }
+    #app .run input { width: 52px; }
+    #random-toggle { margin-right: 0; }
+    .go { flex: 1 0 100%; }
+    .row { grid-template-columns: 1fr auto auto; padding: 14px; }
+    .row p { grid-column: 1 / -1; grid-row: 2; }
+    .words { columns: 1; max-height: none; }
+  }
+</style>
 <link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 
-<div class="container">
+<div id="app">
   <header class="tool-head"><h1><span class="mi" aria-hidden="true">merge</span>키워드 쉼표 병합기</h1><p>줄바꿈 키워드를 쉼표로 묶거나, 쉼표 키워드를 한 줄씩 나눕니다.</p></header>
 
-  <div class="two-col">
-    <!-- 지울 단어 (병합·분리 공용) -->
-    <div class="main-card" id="remove-card">
-      <label>지울 단어 <span class="ha-info" tabindex="0" aria-label="지울 단어 설명" data-tip="· 쉼표로 구분&#10;· 병합·분리 둘 다 적용&#10;· 비워두면 그대로"></span></label>
-      <input id="remove-words" type="text" />
-    </div>
-    <!-- 병합 카드 -->
-    <div class="main-card">
-      <div class="section-title">쉼표 병합</div>
-      <div class="label-row">
-        <label>키워드 입력</label>
-        <button id="random-toggle" type="button">랜덤 OFF</button>
+  <div class="sheet">
+    <label class="cut">지울 단어 <input id="remove-words" type="text" placeholder="쉼표로 구분"><small>이 단어가 들어간 키워드는 빼고 만듭니다.</small></label>
+    <div class="cols">
+      <div class="box">
+        <div class="h"><strong>병합할 키워드</strong><span id="info" role="status"></span><button id="clear">초기화</button></div>
+        <textarea id="keywords" aria-label="병합할 키워드" spellcheck="false" placeholder="한 줄에 하나씩 (엔터: 병합, Shift+엔터: 줄바꿈)"></textarea>
       </div>
-      <textarea id="keywords" placeholder="키워드를 한 줄에 하나씩 입력하세요... (엔터: 병합 / Shift+엔터: 줄바꿈)"></textarea>
-
-      <div class="config-grid">
-        <div class="input-group">
-          <label>키워드 개수</label>
-          <input id="base-count" type="number" min="1" value="4" />
-        </div>
-        <div class="input-group">
-          <label>총 그룹 수</label>
-          <input id="group-count" type="number" min="1" value="4" />
-        </div>
-        <div class="btn-group">
-          <button id="convert">병합하기</button>
-          <button id="clear">초기화</button>
-        </div>
+      <div class="box">
+        <div class="h"><strong>분리할 키워드</strong><span id="split-info" role="status"></span><button id="split-clear">초기화</button></div>
+        <textarea id="split-keywords" aria-label="분리할 키워드" spellcheck="false" placeholder="키워드1,키워드2,키워드3 (엔터: 분리)"></textarea>
       </div>
-      <div id="info"></div>
-    </div>
-
-    <!-- 분리 카드 -->
-    <div class="main-card" id="split-card">
-      <div class="section-title">쉼표 분리</div>
-      <label>키워드 입력</label>
-      <textarea id="split-keywords" placeholder="키워드1,키워드2,키워드3 형태로 입력하세요... (엔터: 분리)"></textarea>
-
-      <div id="split-info"></div>
-      <div class="split-btn-row">
-        <button id="split">분리하기</button>
-        <button id="split-clear">초기화</button>
+      <div class="run">
+        <button id="random-toggle" aria-pressed="false">순서 섞기</button>
+        <label>그룹당 키워드 <input id="base-count" type="number" min="1" value="4"></label>
+        <label>그룹 수 <input id="group-count" type="number" min="1" value="4"></label>
+        <button id="convert" class="go">병합하기</button>
       </div>
+      <div class="run"><button id="split" class="go">분리하기</button></div>
     </div>
   </div>
 
-  <div id="removed-result"></div>
   <div id="results"></div>
+  <div id="removed-result"></div>
 </div>
 
 <script>
-  const keywordsEl    = document.getElementById('keywords');
-  const baseCountEl   = document.getElementById('base-count');
-  const groupCountEl  = document.getElementById('group-count');
-  const convertBtn    = document.getElementById('convert');
-  const clearBtn      = document.getElementById('clear');
-  const info          = document.getElementById('info');
+  const $ = id => document.getElementById(id);
+  const keywordsEl = $('keywords'), splitKeywordsEl = $('split-keywords'), removeWordsEl = $('remove-words');
+  const baseCountEl = $('base-count'), groupCountEl = $('group-count'), randomToggleBtn = $('random-toggle');
+  const results = $('results'), removedResult = $('removed-result');
 
-  const splitKeywordsEl = document.getElementById('split-keywords');
-  const splitBtn        = document.getElementById('split');
-  const splitClearBtn   = document.getElementById('split-clear');
-  const splitInfo       = document.getElementById('split-info');
+  let globalKeywords = [];
+  let groupSizes = [];
 
-  const results = document.getElementById('results');
-  const removedResult = document.getElementById('removed-result');
-  const removeWordsEl = document.getElementById('remove-words');
+  const atLeast1 = el => Math.max(1, parseInt(el.value) || 1);
+  const parseLines = s => s.split(/[\n\r]+/).map(x => x.trim()).filter(Boolean);
+  const parseCommas = s => s.split(',').map(x => x.trim()).filter(Boolean);
 
-  const randomToggleBtn = document.getElementById('random-toggle');
-  let randomOn = false;
   randomToggleBtn.addEventListener('click', () => {
-    randomOn = !randomOn;
-    randomToggleBtn.textContent = randomOn ? '랜덤 ON' : '랜덤 OFF';
-    randomToggleBtn.classList.toggle('active', randomOn);
+    randomToggleBtn.setAttribute('aria-pressed', randomToggleBtn.getAttribute('aria-pressed') !== 'true');
   });
 
   function shuffle(arr) {
@@ -376,31 +147,45 @@
   document.querySelectorAll('#keywords, #base-count, #group-count, #split-keywords').forEach(el => el.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     if (el.tagName === 'TEXTAREA') e.preventDefault(); // 숫자 칸은 막으면 change가 안 떠서 그대로 둠
-    (el === splitKeywordsEl ? splitBtn : convertBtn).click();
+    (el === splitKeywordsEl ? doSplit : convert)();
   }));
 
-  let globalKeywords = [];
-  let groupSizes = [];
+  // 제목 옆: 평소엔 입력한 개수, 실행 못 하면 이유
+  function showInfo(id, bad) {
+    const n = id === 'info' ? parseLines(keywordsEl.value).length : parseCommas(splitKeywordsEl.value).length;
+    $(id).classList.toggle('bad', !!bad);
+    $(id).textContent = bad || (n ? n + '개' : '');
+  }
+  const whyEmpty = src => src.length ? '모든 키워드에 지울 단어가 들어 있습니다.' : '키워드를 먼저 넣어 주세요.';
 
-  function parseKeywords(input) {
-    return input.split(/[\n\r]+/).map(s => s.trim()).filter(Boolean);
+  function make(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
   }
 
-  function copyWithEffect(btn, getText) {
-    const text = typeof getText === 'function' ? getText() : getText;
-    navigator.clipboard.writeText(text).then(() => {
-      const original = btn.textContent;
-      const origBg   = btn.style.background || '';
-      const origColor = btn.style.color || '';
-      btn.textContent = '완료';
-      btn.style.background = '#059669';
-      btn.style.color = 'white';
-      setTimeout(() => {
-        btn.textContent = original;
-        btn.style.background = origBg;
-        btn.style.color = origColor;
-      }, 1000);
+  function copyBtn(text, label) {
+    const btn = make('button', 'copy', label);
+    btn.onclick = () => navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '복사됨';
+      btn.classList.add('done');
+      setTimeout(() => { btn.textContent = label; btn.classList.remove('done'); }, 1000);
     });
+    return btn;
+  }
+
+  function resultHead(title, count) {
+    const head = make('div', 'r-top');
+    head.append(make('strong', '', title), make('em', '', count));
+    return head;
+  }
+
+  function wordList(title, list, cls = '') {
+    const head = resultHead(title, `${list.length}개`), box = make('div', `sheet words ${cls}`);
+    head.append(copyBtn(list.join('\n'), '전체 복사'));
+    box.append(...list.map(k => make('div', '', k)));
+    return [head, box];
   }
 
   function calculateGroupSizes(total, base, groups) {
@@ -417,7 +202,7 @@
 
   function adjustAfterChange(index, newSize) {
     const total = globalKeywords.length;
-    const base  = Number(baseCountEl.value) || 1;
+    const base  = atLeast1(baseCountEl);
     let used = 0;
     for (let i = 0; i <= index; i++) {
       used += (i === index) ? newSize : groupSizes[i];
@@ -434,110 +219,47 @@
   }
 
   function buildMergeResults() {
-    let html = '';
+    const used = Math.min(globalKeywords.length, groupSizes.reduce((a, b) => a + b, 0)), rest = globalKeywords.length - used;
+    const sheet = make('div', 'sheet');
     let offset = 0;
-    for (let i = 0; i < groupSizes.length; i++) {
-      const size = groupSizes[i];
+    groupSizes.forEach((size, i) => {
       const block = globalKeywords.slice(offset, offset + size).join(',');
-      html += `
-        <div class="group-box">
-          <div class="group-header">
-            <div class="group-title">GROUP ${i + 1}</div>
-            <button class="copy-btn" data-idx="${i}">복사</button>
-          </div>
-          <div class="group-info-row">
-            <span>포함 개수:</span>
-            <input type="number" class="group-size" min="0" value="${size}" data-idx="${i}" />
-          </div>
-          <textarea class="result-area merge" readonly>${esc(block)}</textarea>
-        </div>`;
+      const row = make('div', 'row'), label = make('label'), input = make('input');
+      input.type = 'number'; input.min = 0; input.value = size;
+      input.setAttribute('aria-label', `그룹 ${i + 1} 키워드 수`);
+      input.onchange = () => { adjustAfterChange(i, Math.max(0, parseInt(input.value) || 0)); buildMergeResults(); };
+      label.append(input, '개');
+      row.append(make('b', '', `그룹 ${i + 1}`), label, make('p', '', block), copyBtn(block, '복사'));
+      sheet.append(row);
       offset += size;
-    }
-    results.innerHTML = html;
-
-    results.querySelectorAll('.copy-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const ta = btn.closest('.group-box').querySelector('.result-area');
-        copyWithEffect(btn, () => ta.value);
-      });
     });
-
-    results.querySelectorAll('.group-size').forEach(inp => {
-      inp.addEventListener('change', e => {
-        adjustAfterChange(Number(e.target.dataset.idx), Number(e.target.value));
-        buildMergeResults();
-      });
-    });
+    results.replaceChildren(resultHead('병합 결과', `${used}개 키워드, ${groupSizes.length}개 그룹` + (rest ? ` (${rest}개는 그룹에 못 들어감)` : '')), sheet);
   }
 
-  function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
   function convert() {
-    globalKeywords = parseKeywords(keywordsEl.value);
-    globalKeywords = applyRemove(globalKeywords);
-    if (globalKeywords.length === 0) { results.innerHTML = ''; info.textContent = ''; return; }
-    if (randomOn) globalKeywords = shuffle(globalKeywords);
-    splitInfo.textContent = '';
-    groupSizes = calculateGroupSizes(globalKeywords.length, Number(baseCountEl.value) || 1, Number(groupCountEl.value) || 1);
+    const src = parseLines(keywordsEl.value);
+    results.replaceChildren();
+    globalKeywords = applyRemove(src);
+    showInfo('split-info');
+    showInfo('info', globalKeywords.length ? '' : whyEmpty(src));
+    if (!globalKeywords.length) return;
+    if (randomToggleBtn.getAttribute('aria-pressed') === 'true') globalKeywords = shuffle(globalKeywords);
+    groupSizes = calculateGroupSizes(globalKeywords.length, atLeast1(baseCountEl), atLeast1(groupCountEl));
     buildMergeResults();
-    info.textContent = `총 ${globalKeywords.length}개 키워드 / ${groupCountEl.value}개 그룹`;
   }
 
   function doSplit() {
-    const input = splitKeywordsEl.value.trim();
-    if (!input) return;
-    const keywords = applyRemove(input.split(',').map(s => s.trim()).filter(Boolean));
-    const resultText = keywords.join('\n');
-    const height = Math.max(120, Math.min(keywords.length * 26, 400));
-
-    globalKeywords = [];
-    groupSizes = [];
-    info.textContent = '';
-
-    results.innerHTML = `
-      <div class="group-box">
-        <div class="group-header">
-          <div class="group-title split">분리 결과</div>
-          <button class="copy-btn split-copy" id="split-copy-btn">복사</button>
-        </div>
-        <div class="group-info-row">
-          <span>키워드 ${keywords.length}개</span>
-        </div>
-        <textarea class="result-area split" style="height:${height}px" readonly>${esc(resultText)}</textarea>
-      </div>`;
-
-    splitInfo.textContent = `총 ${keywords.length}개 키워드`;
-
-    document.getElementById('split-copy-btn').addEventListener('click', e => {
-      const ta = e.target.closest('.group-box').querySelector('.result-area');
-      copyWithEffect(e.target, () => ta.value);
-    });
+    const src = parseCommas(splitKeywordsEl.value), keywords = applyRemove(src);
+    showInfo('info');
+    showInfo('split-info', keywords.length ? '' : whyEmpty(src));
+    results.replaceChildren(...(keywords.length ? wordList('분리 결과', keywords) : []));
   }
 
-  // 지울 단어가 들어간 키워드를 빼고, 빠진 건 '제거된 키워드'로 표시
+  // 지울 단어가 들어간 키워드를 빼고, 빠진 건 '제거된 키워드'로 표시(그룹 개수를 바꿔도 유지되게 results 밖에 둠)
   function applyRemove(list) {
-    const words = removeWordsEl.value.split(',').map(s => s.trim()).filter(Boolean);
-    removedResult.innerHTML = '';
-    if (!words.length) return list;
-    showRemovedList(list.filter(k => hasWord(k, words)));
+    const words = parseCommas(removeWordsEl.value), removed = list.filter(k => hasWord(k, words));
+    removedResult.replaceChildren(...(removed.length ? wordList('제거된 키워드', removed, 'removed') : []));
     return list.filter(k => !hasWord(k, words));
-  }
-
-  // 지울 단어 때문에 빠진 키워드를 줄 단위로 따로 보여줌 (그룹 개수 바꿔도 유지되게 results 밖에 둠)
-  function showRemovedList(list) {
-    const height = Math.max(120, Math.min(list.length * 26, 400));
-    removedResult.innerHTML = `
-      <div class="group-box" style="margin-top:24px">
-        <div class="group-header">
-          <div class="group-title" style="color:#ef4444">제거된 키워드</div>
-          <button class="copy-btn" id="remove-copy-btn">복사</button>
-        </div>
-        <div class="group-info-row"><span>키워드 ${list.length}개</span></div>
-        <textarea class="result-area split" style="height:${height}px" readonly></textarea>
-      </div>`;
-    const ta = removedResult.querySelector('.result-area');
-    ta.value = list.join('\n');
-    document.getElementById('remove-copy-btn').addEventListener('click', e => copyWithEffect(e.target, () => ta.value));
   }
 
   // 글자가 붙어서 들어 있으면 해당 (포장 → '포장마차' O, 띄어쓴 '노포 장집' X)
@@ -545,23 +267,20 @@
     return words.some(w => kw.includes(w));
   }
   console.assert(['강남 포장마차', '노포 장집', '강남 맛집'].filter(k => hasWord(k, ['포장'])).join('|') === '강남 포장마차');
-  convertBtn.addEventListener('click', convert);
-  clearBtn.addEventListener('click', () => {
-    keywordsEl.value = '';
-    removedResult.innerHTML = '';
-    globalKeywords = [];
-    groupSizes = [];
-    results.innerHTML = '';
-    info.textContent = '';
-  });
 
-  splitBtn.addEventListener('click', doSplit);
-  splitClearBtn.addEventListener('click', () => {
-    splitKeywordsEl.value = '';
-    splitInfo.textContent = '';
-    results.innerHTML = '';
-    removedResult.innerHTML = '';
-  });
+  $('convert').addEventListener('click', convert);
+  $('split').addEventListener('click', doSplit);
+  keywordsEl.addEventListener('input', () => showInfo('info'));
+  splitKeywordsEl.addEventListener('input', () => showInfo('split-info'));
+
+  function clearCard(el, infoId) {
+    el.value = '';
+    results.replaceChildren();
+    removedResult.replaceChildren();
+    showInfo(infoId);
+  }
+  $('clear').addEventListener('click', () => clearCard(keywordsEl, 'info'));
+  $('split-clear').addEventListener('click', () => clearCard(splitKeywordsEl, 'split-info'));
 
   // ── Firebase (부모 창 연동) ──
   function saveToServer() {
