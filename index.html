@@ -71,6 +71,7 @@
     #strDate, #naverClock, .display-user { flex-shrink: 0; font-variant-numeric: tabular-nums; }
     #naverClock { font-weight: 700; color: #fff; }
     .bar button { flex-shrink: 0; padding: 8px 0; font-weight: 600; }
+    #userBtn:disabled { font-weight: inherit; pointer-events: none; }
     .find { display: flex; align-items: center; gap: 12px; margin: 26px 0 16px; padding: 0 20px; height: 60px; border-radius: 14px; background: #fff; color: var(--ink); }
     .find:focus-within { box-shadow: 0 0 0 4px var(--accent); }
     .find input { flex: 1; border: 0; outline: 0; background: none; font: 500 18px Pretendard, system-ui, sans-serif; color: inherit; }
@@ -176,6 +177,21 @@
     #leaveFrame .none { padding: 24px; text-align: center; }
     .lv-list .none { padding: 12px 0 !important; }
 
+    /* ── 데이터(메뉴 사용 기록) ── */
+    #usageDlg { width: min(1080px, calc(100vw - 24px)); }
+    .usage-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex-shrink: 0; padding: 0 20px 12px; font-size: 13px; color: var(--sub); }
+    #usageWho { height: 40px; padding: 0 10px; border: 1px solid #c9cfde; border-radius: 10px; background: #fff; font: 500 16px Pretendard, system-ui, sans-serif; color: var(--ink); }
+    #usageBox { overflow: auto; border-top: 1px solid var(--line); }
+    #usageBox .none { padding: 24px; text-align: center; }
+    #usageBox table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+    #usageBox :is(th, td) { padding: 9px 10px; border-bottom: 1px solid var(--line); background: #fff; text-align: center; white-space: nowrap; }
+    #usageBox thead th { position: sticky; top: 0; z-index: 1; background: #f7f8fc; font-weight: 600; color: var(--sub); }
+    #usageBox tr > :first-child { position: sticky; left: 0; padding-left: 20px; text-align: left; font-weight: 600; }
+    #usageBox thead tr > :first-child { z-index: 2; }
+    #usageBox small { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--sub); }
+    #usageBox .sum { font-weight: 700; color: var(--navy); }
+    #usageBox .zero { color: #a9b0c3; }
+
     @media (hover: hover) {
       .row:hover, .nb-item:hover, .dlg-top button:hover, #nbRefreshBtn:hover, .overflow-item:hover { background: var(--hover); }
       #my > *:hover, #leaveBtn:hover, #ownForm button:hover, #menuBtn:hover, #homeBtn:hover, .tab:not(.active):hover, #tabOverflowBtn:hover { background: var(--navy3); }
@@ -242,7 +258,7 @@
           <div class="notice-wrap"><span class="notice" id="noticeText"></span></div>
           <span id="strDate"></span>
           <span id="naverClock"></span>
-          <span class="display-user"></span>
+          <button class="display-user" id="userBtn" disabled onclick="openUsage()"></button>
           <button onclick="handleLogout()">로그아웃</button>
         </div>
         <label class="find">
@@ -293,6 +309,12 @@
   <dialog id="leaveDlg" aria-labelledby="leaveTitle">
     <div class="dlg-top"><h2 id="leaveTitle">연차 캘린더</h2><button data-close aria-label="닫기"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div>
     <div class="leave-scroll"><div id="leaveFrame"></div></div>
+  </dialog>
+
+  <dialog id="usageDlg" aria-labelledby="usageTitle">
+    <div class="dlg-top"><h2 id="usageTitle">메뉴 사용 데이터</h2><button data-close aria-label="닫기"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div>
+    <div class="usage-bar"><select id="usageWho" aria-label="사람"></select><span id="usageInfo"></span></div>
+    <div id="usageBox" tabindex="0" aria-labelledby="usageTitle"></div>
   </dialog>
 
   <script>
@@ -389,8 +411,11 @@
       openFromList(e);
     });
     function openFromList(e) {
-      const b = e.target.closest('[data-file]');
-      if (b) openTab(allItems().find(it => it.file === b.dataset.file));
+      const b = e.target.closest('[data-file], a[href]');
+      const item = b && allItems().find(it => it.id === (b.dataset.file || b.getAttribute('href')));
+      if (!item) return; // 네이버 공지·직접 넣은 링크
+      window.countClick?.(item);
+      if (item.file) openTab(item);
     }
     $('menuBtn').onclick = () => {
       $('menuQ').value = '';
@@ -691,7 +716,7 @@
   <script type="module">
     import { db, auth as firebaseAuth, authHeaders } from "./hi-tools.js";
     import { signOut } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-auth.js";
-    import { ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
+    import { ref, set, get, onValue, update, increment, query, orderByKey, startAt } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
 
     // 1. 로그인 체크 (인증 자체는 body 상단의 인라인 스크립트가 이미 처리함)
     const currentUserId = localStorage.getItem('ha_user');
@@ -772,6 +797,56 @@
         const list = document.getElementById('nbList');
         if (list) list.innerHTML = '<div class="none">공지를 불러오지 못했습니다</div>';
       });
+    }
+
+    // 데이터 — tools/clicks/{날짜}/{계정}/{메뉴} = 누른 횟수. 탭 전환·새로고침 복원은 안 셈
+    // 조회는 USAGE_ADMIN만(DB 규칙에서도 막음 — 계정을 바꾸면 규칙도 같이)
+    // 메뉴 키 = 도구·매크로 파일명 | 바로가기 이름 → 바꾸면 0부터 다시 셈
+    const USAGE_ADMIN = 'bzm619', USAGE_DAYS = 30;
+    const usageKey = (it) => (it.file ? it.file.split('/').pop().replace('.html', '') : it.name).replace(/[.#$\[\]\/]/g, '_');
+    window.countClick = (it) => update(ref(db, `tools/clicks/${ymd(new Date())}/${currentUserId}`), { [usageKey(it)]: increment(1) })
+      .catch(e => console.error('메뉴 사용 기록 실패', e));
+    $('userBtn').disabled = currentUserId !== USAGE_ADMIN; // 이름을 누르면 데이터 팝업
+
+    let usage = null; // { data, days, names }
+    window.openUsage = async function() {
+      $('usageDlg').showModal();
+      $('usageInfo').textContent = '';
+      $('usageWho').hidden = true;
+      $('usageBox').innerHTML = '<div class="none">불러오는 중…</div>';
+      const now = new Date();
+      const days = Array.from({ length: USAGE_DAYS }, (_, i) => ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
+      try {
+        await listsReady;
+        const data = (await get(query(ref(db, 'tools/clicks'), orderByKey(), startAt(days.at(-1))))).val() || {};
+        const ids = [...new Set(Object.values(data).flatMap(Object.keys))];
+        const names = Object.fromEntries(await Promise.all(ids.map(async id => [id, (await get(ref(db, `users/${id}/name`))).val() || id])));
+        const from = Object.keys(data).sort()[0] || days[0];
+        usage = { data, names, days: days.filter(d => d >= from) }; // 기록 시작 전 날짜는 0으로 오해하지 않게 뺌
+        $('usageWho').innerHTML = '<option value="">전체</option>' + ids.map(id => `<option value="${esc(id)}">${esc(names[id])}</option>`).join('');
+        $('usageWho').hidden = false;
+        drawUsage();
+      } catch (e) {
+        console.error('메뉴 사용 데이터 불러오기 실패', e);
+        $('usageBox').innerHTML = '<div class="none">데이터를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>';
+      }
+    };
+    $('usageWho').onchange = drawUsage;
+
+    function drawUsage() {
+      const { data, names, days } = usage, who = $('usageWho').value;
+      const ids = who ? [who] : Object.keys(names);
+      const add = (list) => list.reduce((a, b) => a + b, 0);
+      const rows = [['도구', tools], ['매크로', macros], ['바로가기', LINKS]].flatMap(([kind, list]) => (list || []).map(it => {
+        const of = (id, d) => data[d]?.[id]?.[usageKey(it)] || 0;
+        const counts = days.map(d => add(ids.map(id => of(id, d))));
+        const people = ids.map(id => [names[id], add(days.map(d => of(id, d)))]).filter(p => p[1]).sort((a, b) => b[1] - a[1]);
+        return { kind, name: it.name, counts, people, sum: add(counts) };
+      })).sort((a, b) => a.sum - b.sum || a.name.localeCompare(b.name, 'ko'));
+      const all = add(rows.map(r => r.sum));
+      $('usageInfo').textContent = `최근 ${days.length}일 · 총 ${all}번 · 적게 쓴 메뉴부터`;
+      $('usageBox').innerHTML = `<table><thead><tr>${['메뉴', '합계', '비율', '누른 사람', ...days.map(d => `${+d.slice(5, 7)}/${+d.slice(8)}`)].map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr><th scope="row">${esc(r.name)}<small>${r.kind}</small></th><td class="sum">${r.sum}</td><td>${all ? (r.sum / all * 100).toFixed(1) : 0}%</td><td>${r.people.map(([n, c]) => `${esc(n)} ${c}`).join(' · ')}</td>${r.counts.map(n => `<td class="${n ? '' : 'zero'}">${n}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     }
 
     // 연차 캘린더 팝업 — 일정은 tools-auth /leave(노션 게시 페이지를 서버가 10분마다 읽음)
