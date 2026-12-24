@@ -159,6 +159,7 @@
   .mid-input-wrap input::placeholder { color: #6d7690; font-family: inherit; font-size: 12px; }
 
   @media (max-width: 600px) { .container { margin: 12px auto; padding: 0 12px; } .top-bar { flex-wrap: wrap; } .top-bar .tool-head { flex: 1 0 100%; } .mid-input-wrap { flex: 1; min-width: 0; } #inp-mid { width: 100%; min-width: 0; } .cr-table th { white-space: nowrap; } }
+  [hidden] { display: none !important; }
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
@@ -175,8 +176,8 @@
     <button class="btn btn-teal" id="btn-load" onclick="loadList()">목록 불러오기</button>
   </div>
 
-  <!-- 목록 카드 -->
-  <div class="card">
+  <!-- 목록 카드 — 목록 불러오기를 누르면 보임 -->
+  <div class="card" id="list-card" hidden>
     <div class="card-header">
       <span class="card-title">캐시복구 대상 <span class="badge badge-teal" id="item-count">0</span></span>
       <div style="display:flex;align-items:center;gap:10px;">
@@ -198,28 +199,16 @@
             <th style="width:90px;"></th>
           </tr>
         </thead>
-        <tbody id="item-tbody">
-          <tr><td colspan="8">
-            <div class="empty-state">
-              <div class="empty-icon mi" aria-hidden="true">inbox</div>
-              <div>목록 불러오기를 눌러 캐시복구 대상을 조회하세요.</div>
-            </div>
-          </td></tr>
-        </tbody>
+        <tbody id="item-tbody"></tbody>
       </table>
     </div>
   </div>
 
   <!-- 로그 카드 -->
-  <div class="card">
+  <div class="card" id="log-card" hidden>
     <div class="card-header"><span class="card-title">로그</span></div>
     <div class="card-body" style="padding:12px 18px;">
-      <div class="log-area" id="log-area">
-        <div class="log-line log-info">
-          <span class="log-time">--:--:--</span>
-          <span class="log-msg">목록 불러오기를 눌러 시작하세요.</span>
-        </div>
-      </div>
+      <div class="log-area" id="log-area"></div>
     </div>
   </div>
 
@@ -335,6 +324,7 @@ function fmtCash(v) {
 
 function addLog(msg, type = '') {
   const area = document.getElementById('log-area');
+  document.getElementById('log-card').hidden = false; // 첫 기록이 생기면 보임
   const now  = new Date().toLocaleTimeString('ko-KR', { hour12: false });
   const div  = document.createElement('div');
   div.className = `log-line ${type ? 'log-' + type : ''}`;
@@ -344,6 +334,7 @@ function addLog(msg, type = '') {
 }
 
 function renderLoading() {
+  document.getElementById('list-card').hidden = false;
   document.getElementById('item-tbody').innerHTML = `
     <tr><td colspan="8">
       <div class="empty-state">

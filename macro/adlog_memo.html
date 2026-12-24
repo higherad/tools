@@ -114,6 +114,7 @@
   @media (max-width: 1100px) { .layout { grid-template-columns: 260px 1fr; } .right-panel { grid-column: 1 / -1; } }
   @media (max-width: 700px)  { .layout { grid-template-columns: 1fr; } }
   @media (max-width: 700px) { .layout { grid-template-columns: minmax(0, 1fr); padding: 12px; } .td-input { min-width: 64px; } }
+  [hidden] { display: none !important; }
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
@@ -213,12 +214,7 @@
         <div style="height:8px;"></div>
         <div class="progress-wrap" id="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
         <div style="text-align:center;font-size:11px;color:#5f6880;margin-top:4px;" id="progress-text"></div>
-        <div class="log-area" id="log-area" style="margin-top:12px;">
-          <div class="log-line log-info">
-            <span class="log-time">--:--:--</span>
-            <span class="log-msg">MID를 불러오고 룰을 설정한 뒤 실행하세요.</span>
-          </div>
-        </div>
+        <div class="log-area" id="log-area" style="margin-top:12px;" hidden></div>
       </div>
     </div>
   </div>
@@ -425,6 +421,7 @@ async function runProcess() {
 // ── 로그 ──
 function addLog(msg, type='') {
   const area = document.getElementById('log-area');
+  area.hidden = false; // 첫 기록이 생기면 보임
   const now  = new Date().toLocaleTimeString('ko-KR', { hour12: false });
   const div  = document.createElement('div');
   div.className = `log-line ${type?'log-'+type:''}`;
@@ -520,7 +517,6 @@ renderTable();
     if (Array.isArray(data) && data.length > 0) {
       entries = data.map(e => ({ ...e, status: 'ready', result: '', checked: false }));
       renderTable();
-      addLog(`📂 목록 불러옴 (${entries.length}개)`, 'info');
     }
   }, { onlyOnce: true });
 

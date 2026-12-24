@@ -240,6 +240,7 @@
   @media (max-width: 700px) {
     .container { grid-template-columns: 1fr; }
   }
+  [hidden] { display: none !important; }
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
@@ -336,12 +337,7 @@
         </div>
         <div style="text-align:center;font-size:12px;color:#5f6880;margin-top:4px;" id="progress-text"></div>
 
-        <div class="log-area" id="log-area" style="margin-top:14px;">
-          <div class="log-line log-info">
-            <span class="log-time">--:--:--</span>
-            <span class="log-msg">MID를 추가하고 실행하세요.</span>
-          </div>
-        </div>
+        <div class="log-area" id="log-area" style="margin-top:14px;" hidden></div>
       </div>
     </div>
   </div>
@@ -475,6 +471,7 @@ async function fetchStream(url, body, onLog) {
 // ── 로그 ──
 function addLog(msg, type='') {
   const area = document.getElementById('log-area');
+  area.hidden = false; // 첫 기록이 생기면 보임
   const now  = new Date().toLocaleTimeString('ko-KR', { hour12: false });
   const div  = document.createElement('div');
   div.className = `log-line ${type ? 'log-'+type : ''}`;
@@ -700,7 +697,6 @@ renderList();
       if (hadPw) save(); // DB에 남아 있는 비밀번호를 지움
       renderList();
       if (entries.some(e => !e.pw)) addLog('⚠️ 비밀번호는 저장하지 않습니다 — 실행 전 엑셀을 다시 등록해 주세요.', 'warn');
-      addLog(`📂 목록 불러옴 (${entries.length}개)`, 'info');
     }
   }, { onlyOnce: true });
 

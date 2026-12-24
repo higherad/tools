@@ -72,6 +72,7 @@
   }
   .branch-input-wrap input:focus { border-color: #16234f; }
   .branch-input-wrap .hint { font-size: 11px; color: #e53e3e; font-weight: 700; }
+  [hidden] { display: none !important; }
 </style>
 <link rel="stylesheet" href="../theme.css">
 </head>
@@ -112,15 +113,10 @@
   </div>
 
   <!-- 로그 카드 -->
-  <div class="card">
+  <div class="card" id="log-card" hidden>
     <div class="card-header"><span class="card-title">로그</span></div>
     <div class="card-body" style="padding:12px 18px;">
-      <div class="log-area" id="log-area">
-        <div class="log-line log-info">
-          <span class="log-time">--:--:--</span>
-          <span class="log-msg">수집 또는 변경 버튼을 눌러 시작하세요.</span>
-        </div>
-      </div>
+      <div class="log-area" id="log-area"></div>
     </div>
   </div>
 
@@ -135,6 +131,7 @@ function esc(s) {
 
 function addLog(msg, type = '') {
   const area = document.getElementById('log-area');
+  document.getElementById('log-card').hidden = false; // 첫 기록이 생기면 보임
   const now  = new Date().toLocaleTimeString('ko-KR', { hour12: false });
   const div  = document.createElement('div');
   div.className = `log-line ${type ? 'log-' + type : ''}`;
@@ -225,7 +222,6 @@ async function runJob(kind) {
       const res = await fetch(`${SERVER}/ping`, { signal: AbortSignal.timeout(5000) });
       if (res.ok) {
         badge.textContent = '✅ 서버 연결됨';
-        addLog('✅ 서버 연결됨', 'success');
         return;
       }
     } catch(_) {}

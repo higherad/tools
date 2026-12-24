@@ -642,6 +642,7 @@
       { date: '2026-12-14', text: '[12/14] 키워드 쉼표 병합기에 지울 단어 추가(쉼표로 넣으면 그 단어가 들어간 키워드는 빼고 병합 · 제거된 키워드 목록 따로 표시)' },
       { date: '2026-12-18', text: '[12/18] 플레이스 단가 계산기 슬롯 프리셋 추가(일 수·일 타수·단가 저장) · 정산 안내 문구 변경(슬롯 금액 = 슬롯 × 일 수 × 단가)' },
       { date: '2026-12-23', text: '[12/23] 메인페이지 디자인 변경(도구·매크로·바로가기 이름으로 찾기 · 내 바로가기 4개 직접 설정) · 연차 캘린더 추가(네이버 공지 아래 버튼)' },
+      { date: '2026-12-24', text: '[12/24] 네이버 키워드 조합기 디자인 변경(입력 칸 한 줄 배치 · 저장 이름 수정 버튼 · 저장별 단어 개수 표시 · 결과 한 줄에 4개씩)' },
     ];
 
     function initNoticeTicker() {
@@ -969,7 +970,8 @@
           const saved = snapshot.val();
           resolve({
             slotData: saved ? (saved.slots || {})[slotNum] || null : null,
-            slotNames: saved ? (saved.slotNames || null) : null
+            slotNames: saved ? (saved.slotNames || null) : null,
+            slots: saved ? (saved.slots || {}) : {}
           });
         }, { onlyOnce: true });
       });
