@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>카카오 찜 조회</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
     <style>
@@ -94,8 +95,6 @@
         .btn-main { flex: 1; background: var(--kakao-yellow); color: var(--brown); }
         .btn-main:hover { filter: brightness(.96); }
         .btn-main:disabled { background: #f1eee3; color: #b7b1a0; cursor: not-allowed; }
-        .btn-ghost { background: #f6f3e8; color: var(--brown); padding: 15px 20px; }
-        .btn-ghost:hover { background: #efe9d6; }
 
         .status-line {
             font-size: 13px; color: var(--muted); margin-bottom: 14px;
@@ -117,8 +116,11 @@
             background: #FFFDF6;
             border: 1px solid var(--border);
             border-radius: 14px;
+            cursor: pointer;
+            user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
         }
-        .r-idx { color: #c9c2a8; font-size: 12px; font-weight: 700; align-self: flex-start; padding-top: 2px; flex: none; }
+        .result-row.on { background: #FFF7C2; border-color: #EBCF00; }
+        .result-row.busy { opacity: .45; }
         .r-body { flex: 1; min-width: 0; align-self: flex-start; display: flex; flex-direction: column; gap: 3px; }
         .r-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .r-store {
@@ -144,9 +146,34 @@
         .r-status { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
         .r-status.err { background: var(--bad-dim); color: var(--bad); }
 
+        .r-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+        .r-time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+        .r-diff { font-weight: 600; font-size: 12px; }
+
+        .list-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 12px 0; background: var(--card); border-top: 1px solid var(--border); }
+        .list-bar label { display: flex; align-items: center; gap: 12px; margin-right: auto; padding-left: 17px; font-size: 14px; font-weight: 700; color: var(--brown); cursor: pointer; white-space: nowrap; }
+        input[type=checkbox] { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--brown); cursor: pointer; }
+        .sm { padding: 9px 16px; border: 0; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--brown); background: #f6f3e8; cursor: pointer; white-space: nowrap; }
+        .sm:hover { background: #efe9d6; }
+        .sm.main { background: var(--kakao-yellow); font-weight: 800; }
+        .sm.main:hover { filter: brightness(.96); }
+        .sm.del { background: none; color: var(--bad); }
+        .sm:disabled { background: #f1eee3; color: #b7b1a0; cursor: not-allowed; }
+        [hidden] { display: none !important; }
+        :focus-visible { outline: 2px solid var(--brown); outline-offset: 2px; }
+
         @keyframes heartbeat { 0%,100% { transform: scale(1); } 25% { transform: scale(1.15); } 40% { transform: scale(1); } }
         @keyframes spin { to { transform: rotate(360deg); } }
-    @media (max-width: 600px) { body { padding: 12px; } .bubble { padding: 24px 18px; } }
+    @media (max-width: 600px) { body { padding: 12px; } .bubble { padding: 24px 18px; }
+        textarea { font-size: 16px; }
+        .result-row { flex-wrap: wrap; gap: 10px; padding: 12px; }
+        .r-right { width: 100%; padding-left: 27px; flex-direction: row; align-items: center; gap: 10px; }
+        .r-sep { display: none; }
+        .r-review { white-space: nowrap; }
+        .list-bar { gap: 4px; }
+        .list-bar label { gap: 10px; padding-left: 13px; }
+        .sm { padding: 9px 12px; }
+    }
 </style>
 </head>
 <body>
@@ -164,107 +191,259 @@
     <textarea id="urlList" placeholder="https://gift.kakao.com/product/7630727&#10;https://gift.kakao.com/product/1234567"></textarea>
 
     <div class="action-row">
-        <button id="startBtn" class="btn btn-main" onclick="processBatch()">🔍 찜 수 조회하기</button>
-        <button id="copyBtn" class="btn btn-ghost" onclick="copyTable()" style="display:none;">📋 복사</button>
+        <button id="startBtn" class="btn btn-main" disabled>🔍 찜 수 조회하기</button>
     </div>
 
-    <div id="status" class="status-line"><span class="spinner"></span><span id="statusText"></span></div>
+    <div id="status" class="status-line" role="status"><span class="spinner"></span><span id="statusText"></span></div>
 
+    <div id="listBar" class="list-bar" hidden>
+        <label><input type="checkbox" id="allChk"><span id="barText"></span></label>
+        <button class="sm del" id="delBtn">삭제</button>
+        <button class="sm" id="copyBtn">복사</button>
+        <button class="sm main" id="reBtn"></button>
+    </div>
     <div id="resultList" class="result-list"></div>
 </div>
 
-<script>
+<script type="module">
+    import { db } from "../hi-tools.js";
+    import { ref, get, update } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
+
     const SERVER = 'https://tools-kko-wish-938928195180.asia-northeast3.run.app';
+    const userId = localStorage.getItem('ha_user');
+    if (!userId) location.replace("../login.html");
 
-    // 엔터 = 조회, 여러 줄 칸은 Shift+엔터 = 줄바꿈. 한글 조합 중 엔터는 글자 확정용이라 제외
-    document.querySelectorAll('#urlList').forEach(el => el.addEventListener('keydown', e => {
-      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
-      if (el.tagName === 'TEXTAREA') e.preventDefault(); // 숫자 칸은 막으면 change가 안 떠서 그대로 둠
-      document.getElementById('startBtn').click();
-    }));
+    // users/{id}/kko_wish/{상품ID} = { name, store, subtitle, price, rating, reviewCount, count, prev(직전 찜 수), at(조회 시각), top(목록 순서) }
+    const dataRef = ref(db, `users/${userId}/kko_wish`);
+    const $ = id => document.getElementById(id);
+    const list = $('resultList');
+    let items = [];          // 화면 순서대로, 상품ID는 id
+    let sel = new Set();
+    let busy = new Set();    // 재조회 중인 상품ID
+    let working = true;      // 불러오기·조회·삭제 중 = 버튼 잠금
 
-    async function processBatch() {
-        const input = document.getElementById('urlList').value.trim();
-        if (!input) return alert("URL을 입력해주세요.");
+    const productUrl = id => `https://gift.kakao.com/product/${id}`;
+    const targets = () => items.filter(x => !sel.size || sel.has(x.id)); // 고른 게 없으면 전체
 
-        const urls = input.split('\n').map(u => u.trim()).filter(u => u);
+    // 처음 조회한 상품은 비교할 값이 없어 빈칸
+    function diffText(x) {
+        if (x.prev == null) return '';
+        const d = x.count - x.prev;
+        return d ? (d > 0 ? '+' : '') + d.toLocaleString() : '-';
+    }
 
-        const startBtn = document.getElementById('startBtn');
-        const statusEl = document.getElementById('status');
-        startBtn.disabled = true;
-        document.getElementById('copyBtn').style.display = 'none';
-        document.getElementById('resultList').innerHTML = '';
-        statusEl.classList.add('loading');
-        document.getElementById('statusText').textContent = `${urls.length}개 조회 중...`;
+    function timeText(ms) {
+        const d = new Date(ms), p = n => String(n).padStart(2, '0');
+        return `${p(d.getFullYear() % 100)}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
 
+    function render() {
+        $('listBar').hidden = !items.length;
+        list.innerHTML = items.map(x => {
+            const top = [];
+            if (x.store) top.push(`<span class="r-store">${esc(x.store)}</span>`);
+            if (x.subtitle) top.push(`<span class="r-subtitle">${esc(x.subtitle)}</span>`);
+            if (x.rating != null || x.reviewCount != null) top.push(`<span class="r-rating-group"><span class="r-rating">${renderStars(x.rating)}</span><span class="r-review">${x.reviewCount != null ? `${x.reviewCount.toLocaleString()}건의 선물후기` : ''}</span></span>`);
+            if (x.price != null) top.push(`<span class="r-price">${x.price.toLocaleString()}원</span>`);
+            const name = esc(x.name || productUrl(x.id)), diff = diffText(x);
+            return `
+                <div class="result-row" data-id="${esc(x.id)}">
+                    <input type="checkbox" aria-label="${name} 선택">
+                    <div class="r-body">
+                        <div class="r-top">${top.join('<span class="r-sep"></span>')}</div>
+                        <div class="r-name"><a href="${esc(productUrl(x.id))}" target="_blank" rel="noopener">${name}</a></div>
+                    </div>
+                    <div class="r-right">
+                        <span class="r-count">💛 ${x.count.toLocaleString()}${diff && ` <span class="r-diff">(${diff})</span>`}</span>
+                        ${x.failed ? '<span class="r-status err">재조회 실패</span>' : `<span class="r-time">${timeText(x.at)}</span>`}
+                    </div>
+                </div>`;
+        }).join('');
+        sync();
+    }
+
+    function sync() {
+        list.querySelectorAll('.result-row').forEach(row => {
+            const on = sel.has(row.dataset.id);
+            row.classList.toggle('on', on);
+            row.classList.toggle('busy', busy.has(row.dataset.id));
+            row.querySelector('input').checked = on;
+        });
+        const n = sel.size;
+        $('allChk').checked = n > 0 && n === items.length;
+        $('allChk').indeterminate = n > 0 && n < items.length;
+        $('barText').textContent = n ? `${n}개 선택` : `전체 ${items.length}개`;
+        $('reBtn').textContent = n ? `${n}개 재조회` : '전체 재조회';
+        $('delBtn').hidden = !n;
+        ['startBtn', 'reBtn', 'delBtn'].forEach(id => $(id).disabled = working);
+    }
+
+    function setStatus(text, loading = false) {
+        $('status').classList.toggle('loading', loading);
+        $('statusText').textContent = text;
+    }
+
+    async function fetchWish(urls) {
+        const res = await fetch(`${SERVER}/wish-counts`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ urls }),
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message || '조회 실패');
+        return data.results;
+    }
+    const isOk = r => r.error === null && r.count != null;
+
+    // 상품 정보만 조회 실패하면 서버가 null로 줌 — 저장된 값 유지
+    function merge(old, r, at, top) {
+        const x = { id: r.item_id, count: r.count, prev: old?.count ?? null, at, top };
+        ['name', 'store', 'subtitle', 'price', 'rating', 'reviewCount'].forEach(k => x[k] = r[k] ?? old?.[k] ?? null);
+        return x;
+    }
+
+    async function save(changed) {
+        if (!changed.length) return;
         try {
-            const res = await fetch(`${SERVER}/wish-counts`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ urls }),
-            });
-            const data = await res.json();
-            if (!data.success) throw new Error(data.message || '조회 실패');
-
-            const list = document.getElementById('resultList');
-            data.results.forEach((r, i) => {
-                const ok = r.error === null;
-                const nameHtml = r.name
-                    ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>`
-                    : esc(r.url);
-                const topParts = [];
-                if (r.store) topParts.push(`<span class="r-store">${esc(r.store)}</span>`);
-                if (r.subtitle) topParts.push(`<span class="r-subtitle">${esc(r.subtitle)}</span>`);
-                if (ok) {
-                    topParts.push(`<span class="r-rating-group"><span class="r-rating">${renderStars(r.rating)}</span><span class="r-review">${r.reviewCount != null ? `${r.reviewCount}건의 선물후기` : ''}</span></span>`);
-                    if (r.price != null) topParts.push(`<span class="r-price">${r.price.toLocaleString()}원</span>`);
-                }
-                const topHtml = topParts.join('<span class="r-sep"></span>');
-                list.insertAdjacentHTML('beforeend', `
-                    <div class="result-row">
-                        <div class="r-idx">${i + 1}</div>
-                        <div class="r-body">
-                            <div class="r-top">${topHtml}</div>
-                            <div class="r-name" title="${esc(r.name || r.url)}">${nameHtml}</div>
-                            ${ok ? '' : `<div class="r-status err">${esc(r.error)}</div>`}
-                        </div>
-                        ${ok ? `<span class="r-count">💛 ${r.count.toLocaleString()}</span>` : ''}
-                    </div>`);
-            });
-
-            document.getElementById('statusText').textContent = `완료 — 총 ${urls.length}개`;
+            await update(dataRef, Object.fromEntries(changed.map(({ id, failed, ...v }) => [id, v])));
         } catch (e) {
-            document.getElementById('statusText').textContent = `오류: ${e.message}`;
-        } finally {
-            statusEl.classList.remove('loading');
-            startBtn.disabled = false;
-            document.getElementById('copyBtn').style.display = 'flex';
+            console.error(e);
+            alert('조회 결과를 저장하지 못했습니다. 다시 로그인한 뒤 조회해주세요.');
         }
     }
 
-    function copyTable() {
-        let text = "번호\t스토어명\t카테고리\t상품명\t평점\t리뷰 수\t가격\t찜(하트) 수\n";
-        document.querySelectorAll("#resultList .result-row").forEach(row => {
-            const idx = row.querySelector('.r-idx').innerText;
-            const store = row.querySelector('.r-store')?.innerText || '';
-            const subtitle = row.querySelector('.r-subtitle')?.innerText || '';
-            const name = row.querySelector('.r-name').innerText;
-            const statusEl = row.querySelector('.r-status');
-            if (statusEl) {
-                text += `${idx}\t${store}\t${subtitle}\t${name}\t-\t-\t-\t-\n`;
-                return;
-            }
-            const rating = row.querySelector('.r-rating').innerText;
-            const review = row.querySelector('.r-review').innerText.replace('건의 선물후기', '').trim();
-            const price = row.querySelector('.r-price')?.innerText.replace('원', '').trim() || '-';
-            const cnt = row.querySelector('.r-count').innerText.replace('💛', '').trim();
-            text += `${idx}\t${store}\t${subtitle}\t${name}\t${rating}\t${review}\t${price}\t${cnt}\n`;
-        });
+    $('startBtn').onclick = async () => {
+        const urls = $('urlList').value.split('\n').map(u => u.trim()).filter(Boolean);
+        if (!urls.length) return alert("URL을 입력해주세요.");
+        working = true; sync();
+        setStatus(`${urls.length}개 조회 중...`, true);
+        try {
+            const results = await fetchWish(urls);
+            const now = Date.now(), fresh = new Map();
+            results.filter(isOk).forEach((r, i) => {
+                if (!fresh.has(r.item_id)) fresh.set(r.item_id, merge(items.find(x => x.id === r.item_id), r, now, now - i));
+            });
+            const failed = results.filter(r => !isOk(r));
+            items = [...fresh.values(), ...items.filter(x => !fresh.has(x.id))];
+            render();
+            $('urlList').value = failed.map(r => r.url).join('\n');
+            setStatus(`완료 — 총 ${fresh.size}개`);
+            await save([...fresh.values()]);
+            if (failed.length) alert(`${failed.length}개 조회 실패. 입력 칸에 남은 URL을 확인해주세요.`);
+        } catch (e) {
+            setStatus(`오류: ${e.message}`);
+            alert('조회하지 못했습니다. 잠시 후 다시 시도해주세요.');
+        } finally {
+            working = false; sync();
+        }
+    };
 
-        navigator.clipboard.writeText(text).then(() => {
-            alert("결과가 클립보드에 복사되었습니다. 엑셀에 바로 붙여넣으세요!");
-        });
+    $('reBtn').onclick = async () => {
+        const ids = targets().map(x => x.id);
+        working = true; busy = new Set(ids); sync();
+        setStatus(`${ids.length}개 재조회 중...`, true);
+        try {
+            const byId = new Map((await fetchWish(ids.map(productUrl))).filter(isOk).map(r => [r.item_id, r]));
+            const now = Date.now(), changed = [];
+            items = items.map(x => {
+                if (!busy.has(x.id)) return x;
+                const r = byId.get(x.id);
+                if (!r) return { ...x, failed: true };
+                const y = merge(x, r, now, x.top);
+                changed.push(y);
+                return y;
+            });
+            ids.forEach(id => sel.delete(id));
+            busy.clear(); render();
+            const failCnt = ids.length - changed.length;
+            setStatus(`완료 — 총 ${changed.length}개`);
+            await save(changed);
+            if (failCnt) alert(`${failCnt}개 재조회 실패. 기존 찜 수를 그대로 둡니다.`);
+        } catch (e) {
+            setStatus(`오류: ${e.message}`);
+            alert('재조회하지 못했습니다. 잠시 후 다시 시도해주세요.');
+        } finally {
+            working = false; busy.clear(); sync();
+        }
+    };
+
+    $('delBtn').onclick = async () => {
+        const ids = [...sel];
+        if (!confirm(`${ids.length}개를 목록에서 삭제할까요?`)) return;
+        working = true; sync();
+        try {
+            await update(dataRef, Object.fromEntries(ids.map(id => [id, null])));
+            items = items.filter(x => !ids.includes(x.id));
+            ids.forEach(id => sel.delete(id));
+        } catch (e) {
+            console.error(e);
+            alert('삭제하지 못했습니다. 잠시 후 다시 시도해주세요.');
+        } finally {
+            working = false; render();
+        }
+    };
+
+    $('copyBtn').onclick = () => {
+        const rows = targets().map((x, i) => [i + 1, x.store || '', x.subtitle || '', x.name || productUrl(x.id), renderStars(x.rating),
+            x.reviewCount ?? '', x.price?.toLocaleString() ?? '-', x.count.toLocaleString(), diffText(x)].join('\t'));
+        const text = ["번호\t스토어명\t카테고리\t상품명\t평점\t리뷰 수\t가격\t찜(하트) 수\t증감", ...rows].join('\n') + '\n';
+        navigator.clipboard.writeText(text).then(
+            () => alert("결과가 클립보드에 복사되었습니다. 엑셀에 바로 붙여넣으세요!"),
+            () => alert("복사하지 못했습니다. 다시 눌러주세요."));
+    };
+
+    $('allChk').onchange = () => { sel = new Set($('allChk').checked ? items.map(x => x.id) : []); sync(); };
+
+    // 엔터 = 조회, Shift+엔터 = 줄바꿈. 한글 조합 중 엔터는 글자 확정용이라 제외
+    $('urlList').addEventListener('keydown', e => {
+        if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+        e.preventDefault();
+        $('startBtn').click();
+    });
+
+    // 줄 선택: 클릭 = 한 개, 꾹 누른 채 끌기 = 지나간 줄 전부(선택된 줄에서 시작하면 해제)
+    let press = null, skipClick = false;
+    const rowIndex = row => items.findIndex(x => x.id === row.dataset.id);
+    function selectTo(to) {
+        sel = new Set(press.base);
+        items.slice(Math.min(press.from, to), Math.max(press.from, to) + 1).forEach(x => press.adding ? sel.add(x.id) : sel.delete(x.id));
+        sync();
     }
+    list.addEventListener('pointerdown', e => {
+        const row = e.target.closest('.result-row');
+        if (!row || e.button || !e.isPrimary || e.target.closest('a')) return;
+        const p = press = { x: e.clientX, y: e.clientY, from: rowIndex(row), base: new Set(sel), adding: !sel.has(row.dataset.id), on: false };
+        p.timer = setTimeout(() => { p.on = true; selectTo(p.from); }, 350);
+    });
+    addEventListener('pointermove', e => {
+        if (!press) return;
+        if (!press.on) { // 꾹 누르기 전에 움직이면 스크롤로 봄
+            if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) { clearTimeout(press.timer); press = null; }
+            return;
+        }
+        if (e.clientY > innerHeight - 50) scrollBy(0, 16);
+        else if (e.clientY < 70) scrollBy(0, -16);
+        const row = document.elementFromPoint(e.clientX, e.clientY)?.closest('.result-row');
+        if (row) selectTo(rowIndex(row));
+    });
+    function release() {
+        if (!press) return;
+        clearTimeout(press.timer);
+        if (press.on) { skipClick = true; setTimeout(() => skipClick = false, 100); } // 손 뗄 때 따라오는 클릭 무시
+        press = null;
+    }
+    addEventListener('pointerup', release);
+    addEventListener('pointercancel', release);
+    list.addEventListener('touchmove', e => { if (press?.on) e.preventDefault(); }, { passive: false });
+    list.addEventListener('contextmenu', e => { if (press) e.preventDefault(); });
+    list.addEventListener('click', e => {
+        if (skipClick) return e.preventDefault();
+        const row = e.target.closest('.result-row');
+        if (!row || e.target.closest('a')) return;
+        const id = row.dataset.id;
+        sel.has(id) ? sel.delete(id) : sel.add(id);
+        sync();
+    });
 
     function renderStars(rating) {
         if (rating == null) return '';
@@ -273,6 +452,16 @@
     }
 
     function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    try {
+        const saved = (await get(dataRef)).val() || {};
+        items = Object.entries(saved).map(([id, v]) => ({ ...v, id })).sort((a, b) => b.top - a.top);
+    } catch (e) {
+        console.error(e);
+        alert('저장된 목록을 불러오지 못했습니다. 새로고침하거나 다시 로그인해주세요.');
+    }
+    working = false;
+    render();
 </script>
 
 <script src="../date-short.js"></script>
