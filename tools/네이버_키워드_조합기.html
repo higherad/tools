@@ -7,15 +7,10 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 20px; }
-  [hidden] { display: none !important; }
   /* 숫자 입력 화살표(스피너) 제거 */
   input[type=number]::-webkit-outer-spin-button,
   input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
   input[type=number] { -moz-appearance:textfield; appearance:textfield; }
-  button { border: 0; background: none; color: inherit; cursor: pointer; }
-
-  #app { max-width: 1180px; margin: 0 auto; --line: #e4e7ef; --navy: #16234f; --sub: #5f6880; }
-  #app .sheet { border: 1px solid var(--line); border-radius: 14px; background: #fff; }
 
   /* 저장 1~5 전환 막대 */
   .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 14px; padding: 4px; border-radius: 12px; background: #eceff6; }
@@ -31,7 +26,6 @@
   .edit { flex-shrink: 0; height: 28px; padding: 0 10px; border-radius: 7px; background: #eef1fa; font-size: 13px; font-weight: 600; color: var(--navy); }
   .edit:hover { background: #dde3f4; }
   #app .name { flex: 1; min-width: 0; height: 26px; margin: 0 8px 0 14px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: 0 2px 0 var(--navy); font-size: 15px; font-weight: 700; color: var(--navy); outline: 0; }
-  #app button:focus-visible { outline: 2px solid #f2611c; outline-offset: 1px; }
 
   /* 네 묶음 = 한 장의 표 */
   .groups { border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -41,10 +35,9 @@
   .g-top { display: flex; align-items: center; gap: 7px; height: 30px; }
   .g-top strong { font-size: 16px; font-weight: 700; }
   .g-top span { font-size: 13px; color: var(--sub); font-variant-numeric: tabular-nums; }
-  .must { margin-left: auto; height: 28px; padding: 0 11px; border-radius: 99px; background: #f1f3f8 !important; color: var(--sub); font-size: 13px; font-weight: 600; }
-  .must[aria-pressed=true] { background: var(--navy) !important; color: #fff; }
-  #app .g textarea { width: 100%; height: 220px; margin: 10px 0 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.85; color: #141a2e; resize: none; outline: 0; }
-  .g textarea::placeholder { color: #8b93a8; }
+  .must { margin-left: auto; height: 28px; padding: 0 11px; border-radius: 99px; background: #f1f3f8; color: var(--sub); font-size: 13px; font-weight: 600; }
+  .must[aria-pressed=true] { background: var(--navy); color: #fff; }
+  .g textarea { height: 220px; margin: 10px 0 12px; }
   .pos { display: flex; padding: 3px; border-radius: 9px; background: #f1f3f8; }
   .pos label { flex: 1; position: relative; text-align: center; }
   .pos label:first-child { flex: 1.7; }
@@ -53,18 +46,16 @@
   .pos :checked + span { background: #fff; color: var(--navy); font-weight: 700; }
   .pos :focus-visible + span { outline: 2px solid #f2611c; }
 
-  .run { display: flex; align-items: center; gap: 16px; padding: 14px 14px 14px 20px; border-top: 1px solid var(--line); }
+  .run { gap: 16px; }
   .run .tip { margin-right: auto; font-size: 13px; color: var(--sub); }
-  .run label { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--sub); }
-  #app #limitCount { width: 74px; height: 46px; border: 0; border-radius: 10px; background: #f1f3f8; text-align: center; font-size: 16px; font-weight: 700; color: var(--navy); outline: 0; }
-  .btn-main { height: 46px; padding: 0 28px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 700; }
-  .btn-main:hover { background: #30438a; }
+  .run .msg { margin-right: auto; font-size: 14px; font-weight: 600; color: #c0392b; }
+  .run label { gap: 10px; }
+  #limitCount { width: 74px; }
+  .go { padding: 0 28px; }
 
   /* 결과도 위 네 열에 맞춤 */
   .result { margin-top: 28px; }
-  .r-top { display: flex; align-items: baseline; gap: 8px; padding: 0 4px 10px; }
-  .r-top strong { font-size: 18px; font-weight: 700; }
-  .r-top em { font-style: normal; font-size: 15px; font-weight: 600; color: var(--sub); }
+  .r-top { align-items: baseline; }
   .r-top .tip { margin-left: 10px; font-size: 13px; color: var(--sub); }
   .r-top button { margin-left: auto; padding: 6px 4px; font-size: 14px; font-weight: 600; color: var(--navy); }
   .r-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 520px; padding: 8px; overflow-y: auto; }
@@ -72,7 +63,6 @@
   .r-list label:hover { background: #f4f5f9; }
   .r-list label:has(:checked) { background: #e8ecf8; font-weight: 600; }
   .r-list input { flex-shrink: 0; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--navy); }
-  .run .msg { margin-right: auto; font-size: 14px; font-weight: 600; color: #c0392b; }
 
   @media (max-width: 760px) {
     body { padding: 12px; }
@@ -81,15 +71,14 @@
     #app .name { width: 130px; font-size: 16px; }
     .groups { grid-template-columns: minmax(0, 1fr); }
     .g + .g { border-left: 0; border-top: 1px solid var(--line); }
-    #app .g textarea { height: 112px; font-size: 16px; }
-    .run { flex-wrap: wrap; padding: 14px; }
+    .g textarea { height: 112px; }
     .run .msg { width: 100%; }
     .run .tip, .r-top .tip { display: none; }
-    .btn-main { flex: 1; padding: 0; }
+    .go { flex: 1; padding: 0; }
     .r-list { grid-template-columns: minmax(0, 1fr); max-height: none; }
   }
 </style>
-<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../theme.css?v=2">
 </head>
 <body>
 
@@ -103,7 +92,7 @@
       <span class="tip" id="tip">엔터로 생성, Shift+엔터로 줄바꿈</span>
       <span class="msg" id="msg" role="status" hidden></span>
       <label>추출 수량 <input type="number" id="limitCount" value="100" oninput="autoSave()"></label>
-      <button class="btn-main" onclick="generate()">키워드 조합 생성하기</button>
+      <button class="go" onclick="generate()">키워드 조합 생성하기</button>
     </div>
   </div>
 
@@ -142,7 +131,7 @@ GROUPS.forEach(i => { $('must' + i).onclick = () => { setMust(i, !getMust(i)); a
 const getMust = i => $('must' + i).getAttribute('aria-pressed') === 'true';
 const setMust = (i, on) => $('must' + i).setAttribute('aria-pressed', on);
 const getPos = i => document.querySelector(`[name=pos${i}]:checked`).value;
-const setPos = (i, v) => { document.querySelector(`[name=pos${i}][value="${v}"]`).checked = true; };
+const setPos = (i, v = i === 3 ? '3' : 'any') => { document.querySelector(`[name=pos${i}][value="${v}"]`).checked = true; };
 
 // 단어·추출 수량 칸에서 엔터 = 생성, Shift+엔터 = 줄바꿈. 한글 조합 중 엔터는 글자 확정용이라 제외
 document.querySelectorAll('.words, #limitCount').forEach(el => el.addEventListener('keydown', e => {
@@ -198,21 +187,20 @@ function autoSave() {
     };
     slots[currentSlot] = data;
     drawTabs();
-    if (window.parent && window.parent.saveSeoData) window.parent.saveSeoData(currentSlot, data, { ...names });
+    window.parent.saveSeoData?.(currentSlot, data, { ...names });
 }
 
 // 4. 저장 전환 (서버 데이터 요청)
 function switchSlot(slotNum) {
     currentSlot = slotNum;
     drawTabs();
-    if (window.parent && window.parent.loadSeoData) {
-        isLoading = true;
-        window.parent.loadSeoData(slotNum).then(res => {
-            if (slotNum !== currentSlot) return; // 그새 다른 저장을 고름
-            slots = { ...res.slots };
-            applyServerData(res.slotData, res.slotNames);
-        });
-    }
+    if (!window.parent.loadSeoData) return;
+    isLoading = true;
+    window.parent.loadSeoData(slotNum).then(res => {
+        if (slotNum !== currentSlot) return; // 그새 다른 저장을 고름
+        slots = { ...res.slots };
+        applyServerData(res.slotData, res.slotNames);
+    });
 }
 
 // 5. 서버 데이터 화면 적용
@@ -223,7 +211,7 @@ function applyServerData(data, slotNames) {
         const g = (data && data.groups && data.groups[i]) || {};
         $('words' + i).value = g.words || '';
         setMust(i, !!g.must);
-        setPos(i, g.pos || (i === 3 ? '3' : 'any'));
+        setPos(i, g.pos || undefined);
     });
     isLoading = false;
     drawTabs();
@@ -237,7 +225,6 @@ function generate() {
     let pool = [];
     function build(idx, current) {
         if(idx === 4) {
-            for(let i=0; i<4; i++) if(groups[i].must && !current.some(c=>c.gid===i)) return;
             if(current.length === 0) return;
             let res = new Array(current.length).fill(null);
             let flex = [];
@@ -264,11 +251,11 @@ function generate() {
     }));
     lastChecked = null;
     drawAllCheck();
+    const made = keywords.length > 0;
     $('gen-count').textContent = `${keywords.length}개`;
-    $('result-section').hidden = !keywords.length;
-    $('tip').hidden = !keywords.length;
-    $('msg').hidden = !!keywords.length;
-    $('msg').textContent = keywords.length ? '' : '만들 키워드가 없습니다. 단어, 필수 표시, 추출 수량을 확인해 주세요.';
+    $('result-section').hidden = $('tip').hidden = !made;
+    $('msg').hidden = made;
+    $('msg').textContent = made ? '' : '만들 키워드가 없습니다. 단어, 필수 표시, 추출 수량을 확인해 주세요.';
 }
 
 // 7. 결과 제어 (체크박스, Shift 선택, 복사)
@@ -307,7 +294,7 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-GROUPS.forEach(i => setPos(i, i === 3 ? '3' : 'any'));
+GROUPS.forEach(i => setPos(i));
 switchSlot(1);
 </script>
 <script src="../date-short.js"></script>

@@ -7,16 +7,10 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 20px; }
-  [hidden] { display: none !important; }
   /* 숫자 입력 화살표(스피너) 제거 */
   input[type=number]::-webkit-outer-spin-button,
   input[type=number]::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
   input[type=number] { -moz-appearance:textfield; appearance:textfield; }
-  button { border: 0; background: none; color: inherit; cursor: pointer; }
-
-  #app { max-width: 1180px; margin: 0 auto; --line: #e4e7ef; --navy: #16234f; --sub: #5f6880; }
-  #app .sheet { border: 1px solid var(--line); border-radius: 14px; background: #fff; }
-  #app button:focus-visible { outline: 2px solid #f2611c; outline-offset: 1px; }
 
   /* 지울 단어 (병합·분리 공용) */
   .cut { display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); font-size: 16px; font-weight: 700; }
@@ -24,7 +18,6 @@
   .cut:focus-within, .box:focus-within { background: #f9faff; }
   .cut:focus-within { border-radius: 14px 14px 0 0; }
   .cut small { font-size: 13px; font-weight: 400; color: var(--sub); }
-  #app ::placeholder { color: #8b93a8; }
 
   .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cols > :nth-child(even) { border-left: 1px solid var(--line); }
@@ -35,21 +28,18 @@
   .h .bad { font-weight: 600; color: #c0392b; }
   .h button { margin-left: auto; padding: 4px 0; font-size: 13px; font-weight: 600; color: var(--sub); }
   .h button:hover { color: var(--navy); }
-  #app textarea { display: block; width: 100%; height: 230px; margin-top: 10px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.85; color: #141a2e; resize: none; outline: 0; }
+  textarea { height: 230px; margin-top: 10px; }
 
-  .run { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 14px 14px 14px 20px; border-top: 1px solid var(--line); }
-  .run label { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--sub); white-space: nowrap; }
+  .run { justify-content: flex-end; gap: 14px; }
+  .run label { gap: 9px; white-space: nowrap; }
   #app :is(.run, .row) input { padding: 0; border: 0; background: #f1f3f8; box-shadow: none; text-align: center; font-weight: 700; color: var(--navy); outline: 0; }
   #app :is(.run, .row) input:focus { box-shadow: inset 0 0 0 1px var(--navy); }
-  #app .run input { width: 64px; height: 46px; border-radius: 10px; font-size: 16px; }
+  .run input { width: 64px; }
   #random-toggle { height: 32px; margin-right: auto; padding: 0 13px; border-radius: 99px; background: #f1f3f8; font-size: 13px; font-weight: 600; color: var(--sub); }
   #random-toggle[aria-pressed=true] { background: var(--navy); color: #fff; }
-  .go { height: 46px; min-width: 100px; padding: 0 24px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 700; }
-  .go:hover { background: #30438a; }
+  .go { min-width: 100px; padding: 0 24px; }
 
-  .r-top { display: flex; align-items: center; gap: 8px; margin-top: 28px; padding: 0 4px 10px; }
-  .r-top strong { font-size: 18px; font-weight: 700; }
-  .r-top em { font-style: normal; font-size: 15px; font-weight: 600; color: var(--sub); }
+  .r-top { align-items: center; margin-top: 28px; }
   .r-top .copy { margin-left: auto; }
   .copy { flex-shrink: 0; height: 34px; padding: 0 15px; border-radius: 8px; background: #eef1fa; font-size: 14px; font-weight: 600; color: var(--navy); }
   .copy:hover { background: #dde3f4; }
@@ -73,11 +63,11 @@
     .cols > * + * { border-top: 1px solid var(--line); }
     .cols > :nth-child(even) { border-left: 0; }
     .cols > :nth-child(1) { order: 0; } .cols > :nth-child(3) { order: 1; } .cols > :nth-child(2) { order: 2; } .cols > :nth-child(4) { order: 3; }
-    #app textarea, #app #remove-words, #app .row input { font-size: 16px; }
-    #app textarea { height: 150px; }
-    .run { flex-wrap: wrap; justify-content: flex-start; padding: 14px; }
+    #app #remove-words, #app .row input { font-size: 16px; }
+    textarea { height: 150px; }
+    .run { justify-content: flex-start; }
     .run label { gap: 6px; }
-    #app .run input { width: 52px; }
+    .run input { width: 52px; }
     #random-toggle { margin-right: 0; }
     .go { flex: 1 0 100%; }
     .row { grid-template-columns: 1fr auto auto; padding: 14px; }
@@ -85,7 +75,7 @@
     .words { columns: 1; max-height: none; }
   }
 </style>
-<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../theme.css?v=2">
 </head>
 <body>
 

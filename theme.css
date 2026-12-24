@@ -5,6 +5,7 @@
 
 body { font-family: Pretendard, system-ui, sans-serif; background: #f4f5f9; color: #141a2e; }
 button, input, select, textarea { font-family: inherit; }
+[hidden] { display: none !important; }
 :focus-visible { outline: 2px solid #f2611c; outline-offset: 2px; }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 0; border-color: #16234f; box-shadow: 0 0 0 3px rgba(242, 97, 28, .28); }
 
@@ -24,6 +25,25 @@ label { font-size: 13px; }
 .card-header { background: #fff; }
 .card-title, .section-title, .save-header { font-size: 15px; font-weight: 700; color: #141a2e; }
 .btn, .run-btn, .btn-main { border-radius: 10px; box-shadow: none; white-space: nowrap; }
+
+/* 입력 → 결과 도구(네이버_키워드_조합기·키워드_쉼표_병합기) — 카드 한 장 + 아래 결과 */
+#app { max-width: 1180px; margin: 0 auto; --line: #e4e7ef; --navy: #16234f; --sub: #5f6880; }
+:where(#app) button { border: 0; background: none; color: inherit; cursor: pointer; }
+#app .sheet { border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+#app textarea { display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.85; color: #141a2e; resize: none; outline: 0; }
+#app ::placeholder { color: #8b93a8; }
+#app .run { display: flex; align-items: center; padding: 14px 14px 14px 20px; border-top: 1px solid var(--line); }
+#app .run label { display: flex; align-items: center; font-size: 14px; color: var(--sub); }
+#app .run input { height: 46px; border: 0; border-radius: 10px; background: #f1f3f8; text-align: center; font-size: 16px; font-weight: 700; color: var(--navy); outline: 0; }
+#app .go { height: 46px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+#app .go:hover { background: #30438a; }
+#app .r-top { display: flex; gap: 8px; padding: 0 4px 10px; }
+#app .r-top strong { font-size: 18px; font-weight: 700; }
+#app .r-top em { font-style: normal; font-size: 15px; font-weight: 600; color: var(--sub); }
+@media (max-width: 760px) {
+  #app textarea { font-size: 16px; }
+  #app .run { flex-wrap: wrap; padding: 14px; }
+}
 
 /* 실행 순서가 있는 매크로의 머리띠 */
 .page-header { box-shadow: none; }
