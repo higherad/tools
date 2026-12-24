@@ -222,7 +222,7 @@
             <h1>자동완성 체크</h1>
         </div>
     </div>
-    <p class="hint">// 분석할 키워드를 한 줄에 하나씩 입력해 주세요</p>
+    <p class="hint">// 분석할 키워드를 한 줄에 하나씩 입력해 주세요 (엔터: 분석 시작 / Shift+엔터: 줄바꿈)</p>
     <textarea id="keywordList" placeholder="홍대맛집&#10;강남카페&#10;제주도여행"></textarea>
 
     <div class="btn-group">
@@ -249,6 +249,13 @@
 <script>
     let keywords = [];
     let currentIndex = 0;
+
+    // 엔터 = 분석 시작(분석 중엔 버튼이 꺼져 있어 무시됨), Shift+엔터 = 줄바꿈. 한글 조합 중 엔터는 글자 확정용이라 제외
+    document.getElementById('keywordList').addEventListener('keydown', e => {
+        if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+        e.preventDefault();
+        document.getElementById('startBtn').click();
+    });
 
     async function processBatch() {
         const input = document.getElementById('keywordList').value.trim();

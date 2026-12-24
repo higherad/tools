@@ -87,7 +87,7 @@
         <div id="gen-count" style="color:var(--primary); font-weight:bold; font-size: 14px;">조합 대기 중...</div>
     </div>
 
-    <div class="result-section">
+    <div class="result-section" id="result-section" hidden>
         <div class="result-header">
             <div>
                 <span>생성 결과</span>
@@ -130,9 +130,16 @@ inputContainer.innerHTML = labels.map((L, i) => `
             </div>
         </div>
         <div class="card-body">
-            <textarea id="words${i}" class="words" oninput="autoSave()" placeholder="${L} 키워드를 줄바꿈으로 입력하세요..."></textarea>
+            <textarea id="words${i}" class="words" oninput="autoSave()" placeholder="${L} 키워드를 줄바꿈(Shift+엔터)으로 입력하세요..."></textarea>
         </div>
     </div>`).join('');
+
+// 단어·추출 수량 칸에서 엔터 = 생성, Shift+엔터 = 줄바꿈. 한글 조합 중 엔터는 글자 확정용이라 제외
+document.querySelectorAll('.words, #limitCount').forEach(el => el.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    e.preventDefault();
+    generate();
+}));
 
 // 2. 캠페인 생성
 function createSlots() {
@@ -252,6 +259,7 @@ function generate() {
         </tr>`).join('');
     document.getElementById('gen-count').innerText = `${generatedKeywords.length}개의 키워드가 생성되었습니다!`;
     document.getElementById('all-check').checked = false;
+    document.getElementById('result-section').hidden = !generatedKeywords.length;
 }
 
 function esc(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }

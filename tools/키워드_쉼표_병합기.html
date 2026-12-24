@@ -301,7 +301,7 @@
         <label>키워드 입력</label>
         <button id="random-toggle" type="button">랜덤 OFF</button>
       </div>
-      <textarea id="keywords" placeholder="키워드를 한 줄에 하나씩 입력하세요..."></textarea>
+      <textarea id="keywords" placeholder="키워드를 한 줄에 하나씩 입력하세요... (엔터: 병합 / Shift+엔터: 줄바꿈)"></textarea>
 
       <div class="config-grid">
         <div class="input-group">
@@ -324,7 +324,7 @@
     <div class="main-card" id="split-card">
       <div class="section-title">쉼표 분리</div>
       <label>키워드 입력</label>
-      <textarea id="split-keywords" placeholder="키워드1,키워드2,키워드3 형태로 입력하세요..."></textarea>
+      <textarea id="split-keywords" placeholder="키워드1,키워드2,키워드3 형태로 입력하세요... (엔터: 분리)"></textarea>
 
       <div id="split-info"></div>
       <div class="split-btn-row">
@@ -371,6 +371,13 @@
     }
     return a;
   }
+
+  // 엔터 = 병합·분리(지울 단어 칸은 둘이 같이 써서 제외), 여러 줄 칸은 Shift+엔터 = 줄바꿈. 한글 조합 중 엔터는 글자 확정용이라 제외
+  document.querySelectorAll('#keywords, #base-count, #group-count, #split-keywords').forEach(el => el.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    if (el.tagName === 'TEXTAREA') e.preventDefault(); // 숫자 칸은 막으면 change가 안 떠서 그대로 둠
+    (el === splitKeywordsEl ? splitBtn : convertBtn).click();
+  }));
 
   let globalKeywords = [];
   let groupSizes = [];

@@ -289,7 +289,7 @@
 
     <div class="card input-card">
         <div class="field-label">데이터 입력</div>
-        <textarea id="rawData" placeholder="키워드 데이터를 전체 복사해서 여기에 붙여넣으세요..."></textarea>
+        <textarea id="rawData" placeholder="키워드 데이터를 전체 복사해서 여기에 붙여넣으세요... (엔터: 분석 / Shift+엔터: 줄바꿈)"></textarea>
 
         <div class="options-row">
             <div class="field-group">
@@ -335,6 +335,13 @@ function showToast(msg) {
 function copyText(text, label) {
     navigator.clipboard.writeText(text).then(() => showToast(label + ' 복사됨'));
 }
+
+// 엔터 = 분석, 여러 줄 칸은 Shift+엔터 = 줄바꿈. 한글 조합 중 엔터는 글자 확정용이라 제외
+document.querySelectorAll('#rawData, #rankLimit, #mergeCount').forEach(el => el.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+  if (el.tagName === 'TEXTAREA') e.preventDefault(); // 숫자 칸은 막으면 change가 안 떠서 그대로 둠
+  document.querySelector('.run-btn').click();
+}));
 
 function processData() {
     const text = document.getElementById('rawData').value;

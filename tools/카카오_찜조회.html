@@ -160,7 +160,7 @@
         </div>
     </div>
 
-    <label class="field-label">상품 URL (한 줄에 하나씩)</label>
+    <label class="field-label">상품 URL (한 줄에 하나씩, 엔터: 조회 / Shift+엔터: 줄바꿈)</label>
     <textarea id="urlList" placeholder="https://gift.kakao.com/product/7630727&#10;https://gift.kakao.com/product/1234567"></textarea>
 
     <div class="action-row">
@@ -175,6 +175,13 @@
 
 <script>
     const SERVER = 'https://tools-kko-wish-938928195180.asia-northeast3.run.app';
+
+    // 엔터 = 조회, 여러 줄 칸은 Shift+엔터 = 줄바꿈. 한글 조합 중 엔터는 글자 확정용이라 제외
+    document.querySelectorAll('#urlList').forEach(el => el.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+      if (el.tagName === 'TEXTAREA') e.preventDefault(); // 숫자 칸은 막으면 change가 안 떠서 그대로 둠
+      document.getElementById('startBtn').click();
+    }));
 
     async function processBatch() {
         const input = document.getElementById('urlList').value.trim();

@@ -274,6 +274,11 @@ function logType(msg) {
 }
 
 // ── 영업점 불러오기 ──
+// 로그인 칸에서 엔터 = 영업점 불러오기(조회만). 불러오는 중엔 버튼이 꺼져 있어 무시됨
+document.querySelectorAll('#inp-id, #inp-pw').forEach(el => el.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.isComposing) document.getElementById('btn-load').click();
+}));
+
 async function loadBranches() {
   const id = document.getElementById('inp-id').value.trim();
   const pw = document.getElementById('inp-pw').value;
