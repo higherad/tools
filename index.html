@@ -431,7 +431,9 @@
 
     // ── 내 바로가기 ── 자리 4개, users/{id}/shortcuts에 저장. 값 = 항목 id | 직접 넣은 { n: 이름, u: 주소 } | ''(빈 자리)
     const SLOTS = 4;
-    let my = null, editing = false, slot = 0;
+    // myReady = DB 값을 받음(그 전엔 브라우저에 남긴 마지막 값을 보여주기만 하고 바꾸기는 막음)
+    let my = null, myReady = false, editing = false, slot = 0;
+    const MY_KEY = 'shortcuts_' + localStorage.getItem('ha_user');
 
     // 저장값은 다른 계정도 쓸 수 있는 경로라 주소는 그릴 때도 다시 확인
     function safeUrl(u) {
@@ -457,6 +459,8 @@
         my = [...new Set(files)].filter(f => resolveItem(f)).slice(0, SLOTS);
         while (my.length < SLOTS) my.push('');
       }
+      myReady = true;
+      localStorage.setItem(MY_KEY, JSON.stringify(my));
       renderMy();
     }
     function renderMy() {
@@ -495,10 +499,10 @@
       $('pickList').innerHTML = (my[slot] && !q ? `<button class="row" data-pick="">${icon('close')}<span>이 자리 비우기</span></button>` : '')
         + (rows || '<div class="none">찾는 이름이 없습니다</div>');
     }
-    $('editBtn').onclick = () => { if (my) { editing = !editing; renderMy(); } };
+    $('editBtn').onclick = () => { if (myReady) { editing = !editing; renderMy(); } };
     $('my').addEventListener('click', (e) => {
       const b = e.target.closest('[data-slot]');
-      if (!b) return;
+      if (!b || !myReady) return;
       slot = +b.dataset.slot;
       const own = typeof my[slot] === 'object' ? my[slot] : { n: '', u: '' };
       $('pickTitle').textContent = `${slot + 1}번째 자리에 넣을 바로가기`;
@@ -526,7 +530,23 @@
 
     const listsReady = Promise.all([loadManifest('tools-manifest.json', true), loadManifest('macro/manifest.json', false)])
       .then(([t, m]) => { tools = t; macros = m; renderLists(); });
+    listsReady.then(() => {
+      if (my) return;
+      try { my = JSON.parse(localStorage.getItem(MY_KEY)); } catch (e) { console.error(e); }
+      renderMy();
+    });
     renderLists();
+
+    // ── 도구(iframe)에서 부르는 저장값 읽기 ── users/{id} 구독이 이미 받아 둔 값이라 연결을 새로 맺지 않음
+    // 새로고침으로 되살린 탭이 아래 Firebase 모듈보다 먼저 열려도 기다리게 여기서 정의
+    let setUserReader;
+    const userReader = new Promise(r => { setUserReader = r; });
+    window.loadUserData = (key) => userReader.then(read => read(key));
+    window.loadKeywordMergerData = () => loadUserData('keywordMerger');
+    window.loadSeoData = (slotNum) => loadUserData('seoKeyword').then(saved => {
+      const slots = saved?.slots || {};
+      return { slotData: slots[slotNum] || null, slotNames: saved?.slotNames || null, slots };
+    });
 
     // ── 탭 ── 도구·매크로는 탭 + iframe으로 열림
     const welcome = $('welcome'), tabBar = $('tabBar'), iframeContainer = $('iframeContainer');
@@ -725,6 +745,8 @@
     // 1. 로그인 체크 (인증 자체는 body 상단의 인라인 스크립트가 이미 처리함)
     const currentUserId = localStorage.getItem('ha_user');
 
+    setUserReader(key => new Promise((resolve, reject) =>
+      onValue(ref(db, `users/${currentUserId}/${key}`), snap => resolve(snap.val()), reject, { onlyOnce: true })));
     initNaverNoticeBoard();
     initUserData();
 
@@ -739,7 +761,7 @@
       }, (err) => {
         console.error('유저 데이터 구독 실패', err);
         showName(localStorage.getItem('ha_name') || currentUserId);
-        setShortcuts({});
+        if (my) myReady = true; else setShortcuts({});
       });
     }
 
@@ -786,7 +808,11 @@
     }
 
     function initNaverNoticeBoard() {
-      let firstLoad = true;
+      let firstLoad = true, shown = false;
+      try { // 마지막으로 받은 공지를 먼저 표시
+        const last = JSON.parse(localStorage.getItem('naver_notices'));
+        if (last) { renderNaverNotices(last); shown = true; }
+      } catch (e) { console.error(e); }
       onValue(ref(db, 'naver_notices'), (snapshot) => {
         // Firebase에 아직 한 번도 안 쌓여있으면(첫 배포 직후 등) "불러오는 중"에 멈춰있지
         // 않도록 최초 1회 자동으로 새로고침을 걸어서 채운다.
@@ -797,10 +823,11 @@
         }
         firstLoad = false;
         renderNaverNotices(snapshot.val());
+        localStorage.setItem('naver_notices', JSON.stringify(snapshot.val()));
       }, (err) => {
         console.error('네이버 공지 구독 실패', err);
         const list = document.getElementById('nbList');
-        if (list) list.innerHTML = '<div class="none">공지를 불러오지 못했습니다</div>';
+        if (list && !shown) list.innerHTML = '<div class="none">공지를 불러오지 못했습니다</div>';
       });
     }
 
@@ -944,15 +971,6 @@
       set(kmRef, data).catch(err => console.error("키워드 쉼표 병합기 저장 실패:", err));
     };
 
-    // 7-2. 키워드 쉼표 병합기 데이터 로드 (키워드_쉼표_병합기.html에서 호출)
-    window.loadKeywordMergerData = function() {
-      if (!currentUserId) return Promise.resolve(null);
-      const kmRef = ref(db, `users/${currentUserId}/keywordMerger`);
-      return new Promise((resolve) => {
-        onValue(kmRef, (snapshot) => resolve(snapshot.val()), { onlyOnce: true });
-      });
-    };
-
     // 9. 네이버 키워드 조합기 슬롯 저장 (네이버_키워드_조합기.html에서 호출)
     window.saveSeoData = function(slotNum, data, slotNames) {
       if (!currentUserId) return;
@@ -960,23 +978,6 @@
       update(seoRef, { [`slots/${slotNum}`]: data, slotNames })
         .catch(err => console.error("키워드 조합기 저장 실패:", err));
     };
-
-    // 10. 네이버 키워드 조합기 슬롯 로드 (네이버_키워드_조합기.html에서 호출)
-    window.loadSeoData = function(slotNum) {
-      if (!currentUserId) return Promise.resolve({ slotData: null, slotNames: null });
-      const seoRef = ref(db, `users/${currentUserId}/seoKeyword`);
-      return new Promise((resolve) => {
-        onValue(seoRef, (snapshot) => {
-          const saved = snapshot.val();
-          resolve({
-            slotData: saved ? (saved.slots || {})[slotNum] || null : null,
-            slotNames: saved ? (saved.slotNames || null) : null,
-            slots: saved ? (saved.slots || {}) : {}
-          });
-        }, { onlyOnce: true });
-      });
-    };
-
 
     // 바로가기 업데이트 표시 — 배지 경로의 값이 오늘 날짜면 표시
     function getTodayYYMMDD() {

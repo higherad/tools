@@ -504,20 +504,21 @@ renderTable();
 
 <script type="module">
   import { db } from "../hi-tools.js";
-  import { ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
+  import { ref, get, set } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
 
   const userId = localStorage.getItem('ha_user');
   if (!userId) { location.replace("../login.html"); }
 
   const dataRef = ref(db, `users/${userId}/adlog_memo`);
 
-  onValue(dataRef, (snap) => {
-    const data = snap.val();
+  // 메인이 이미 받아 둔 값을 받음(연결을 새로 맺지 않음). 페이지만 따로 열었을 때는 직접 읽음
+  const saved = window.parent.loadUserData ? window.parent.loadUserData('adlog_memo') : get(dataRef).then(snap => snap.val());
+  saved.then((data) => {
     if (Array.isArray(data) && data.length > 0) {
       entries = data.map(e => ({ ...e, status: 'ready', result: '', checked: false }));
       renderTable();
     }
-  }, { onlyOnce: true });
+  }).catch(e => console.error('저장 목록 불러오기 실패:', e));
 
   window.fbSave = (data) => set(dataRef, data).catch(e => console.error('Firebase 저장 실패:', e));
 </script>

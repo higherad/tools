@@ -206,21 +206,25 @@
 </div>
 
 <script type="module">
-    import { db } from "../hi-tools.js";
-    import { ref, get, update } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js";
-
     const SERVER = 'https://tools-kko-wish-938928195180.asia-northeast3.run.app';
     const userId = localStorage.getItem('ha_user');
     if (!userId) location.replace("../login.html");
 
     // users/{id}/kko_wish/{상품ID} = { name, store, subtitle, price, rating, reviewCount, count, prev(직전 찜 수), at(조회 시각), top(목록 순서) }
-    const dataRef = ref(db, `users/${userId}/kko_wish`);
+    // 저장 목록을 먼저 그리려고 Firebase는 기다리지 않고 따로 불러옴
+    const fb = Promise.all([import("../hi-tools.js"), import("https://www.gstatic.com/firebasejs/10.10.0/firebase-database.js")])
+        .then(([{ db }, { ref, get, update }]) => {
+            const dataRef = ref(db, `users/${userId}/kko_wish`);
+            return { load: () => get(dataRef), update: v => update(dataRef, v) };
+        });
+    // 이 브라우저에 남긴 마지막 목록 — 열자마자 보여주는 용도, 정본은 DB
+    const CACHE_KEY = `kko_wish_${userId}`;
     const $ = id => document.getElementById(id);
     const list = $('resultList');
     let items = [];          // 화면 순서대로, 상품ID는 id
     let sel = new Set();
     let busy = new Set();    // 재조회 중인 상품ID
-    let working = true;      // 불러오기·조회·삭제 중 = 버튼 잠금
+    let working = false;     // 조회·삭제 중 = 버튼 잠금
 
     const productUrl = id => `https://gift.kakao.com/product/${id}`;
     const targets = () => items.filter(x => !sel.size || sel.has(x.id)); // 고른 게 없으면 전체
@@ -302,10 +306,15 @@
         return x;
     }
 
+    function cache() {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(items.map(({ failed, ...v }) => v))); } catch (e) { console.error(e); }
+    }
+
     async function save(changed) {
         if (!changed.length) return;
         try {
-            await update(dataRef, Object.fromEntries(changed.map(({ id, failed, ...v }) => [id, v])));
+            await (await fb).update(Object.fromEntries(changed.map(({ id, failed, ...v }) => [id, v])));
+            cache();
         } catch (e) {
             console.error(e);
             alert('조회 결과를 저장하지 못했습니다. 다시 로그인한 뒤 조회해주세요.');
@@ -318,7 +327,7 @@
         working = true; sync();
         setStatus(`${urls.length}개 조회 중...`, true);
         try {
-            const results = await fetchWish(urls);
+            const [results] = await Promise.all([fetchWish(urls), loaded]);
             const now = Date.now(), fresh = new Map();
             results.filter(isOk).forEach((r, i) => {
                 if (!fresh.has(r.item_id)) fresh.set(r.item_id, merge(items.find(x => x.id === r.item_id), r, now, now - i));
@@ -343,19 +352,20 @@
         working = true; busy = new Set(ids); sync();
         setStatus(`${ids.length}개 재조회 중...`, true);
         try {
-            const byId = new Map((await fetchWish(ids.map(productUrl))).filter(isOk).map(r => [r.item_id, r]));
+            const [results] = await Promise.all([fetchWish(ids.map(productUrl)), loaded]);
+            const byId = new Map(results.filter(isOk).map(r => [r.item_id, r]));
             const now = Date.now(), changed = [];
+            let failCnt = 0;
             items = items.map(x => {
                 if (!busy.has(x.id)) return x;
                 const r = byId.get(x.id);
-                if (!r) return { ...x, failed: true };
+                if (!r) { failCnt++; return { ...x, failed: true }; }
                 const y = merge(x, r, now, x.top);
                 changed.push(y);
                 return y;
             });
             ids.forEach(id => sel.delete(id));
             busy.clear(); render();
-            const failCnt = ids.length - changed.length;
             setStatus(`완료 — 총 ${changed.length}개`);
             await save(changed);
             if (failCnt) alert(`${failCnt}개 재조회 실패. 기존 찜 수를 그대로 둡니다.`);
@@ -372,8 +382,10 @@
         if (!confirm(`${ids.length}개를 목록에서 삭제할까요?`)) return;
         working = true; sync();
         try {
-            await update(dataRef, Object.fromEntries(ids.map(id => [id, null])));
+            await loaded;
+            await (await fb).update(Object.fromEntries(ids.map(id => [id, null])));
             items = items.filter(x => !ids.includes(x.id));
+            cache();
             ids.forEach(id => sel.delete(id));
         } catch (e) {
             console.error(e);
@@ -453,15 +465,27 @@
 
     function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-    try {
-        const saved = (await get(dataRef)).val() || {};
-        items = Object.entries(saved).map(([id, v]) => ({ ...v, id })).sort((a, b) => b.top - a.top);
-    } catch (e) {
-        console.error(e);
-        alert('저장된 목록을 불러오지 못했습니다. 새로고침하거나 다시 로그인해주세요.');
-    }
-    working = false;
+    const LOADING = '저장된 목록 불러오는 중...';
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem(CACHE_KEY)); } catch (e) { console.error(e); }
+    items = cached || [];
     render();
+    if (!cached) setStatus(LOADING, true);
+
+    // 실패해도 reject하지 않음 — 조회·삭제가 이 값을 기다림
+    const loaded = (async () => {
+        try {
+            const saved = (await (await fb).load()).val() || {};
+            release(); // 끌어서 고르는 중이면 줄 순서가 바뀔 수 있어 끝냄
+            items = Object.entries(saved).map(([id, v]) => ({ ...v, id })).sort((a, b) => b.top - a.top);
+            sel = new Set(items.map(x => x.id).filter(id => sel.has(id)));
+            cache(); render();
+        } catch (e) {
+            console.error(e);
+            alert('저장된 목록을 불러오지 못했습니다. 새로고침하거나 다시 로그인해주세요.');
+        }
+        if ($('statusText').textContent === LOADING) setStatus('');
+    })();
 </script>
 
 <script src="../date-short.js"></script>
