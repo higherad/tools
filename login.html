@@ -140,6 +140,11 @@
       alert("로그인 중 오류가 발생했습니다.");
     }
   };
+
+  // 입력칸 밖에서 엔터를 눌러도 로그인(입력칸·버튼은 form이 처리). 자동완성 값이 채워진 뒤 읽히게 한 박자 늦춤
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.repeat && !e.target.closest('form')) setTimeout(() => document.getElementById('loginBtn').click());
+  });
 </script>
 <script src="date-short.js"></script>
 </body>
