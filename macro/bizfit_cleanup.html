@@ -346,6 +346,10 @@
 <script>
 const SERVER = 'https://tools-bizfit-cleanup-938928195180.asia-northeast3.run.app';
 
+// 저장된 목록을 받은 뒤에만 엑셀을 넣음 — 먼저 넣으면 저장된 목록이 지워지거나 넣은 줄이 화면에서 사라짐
+let savedDone;
+const savedReady = new Promise(r => { savedDone = r; });
+window.savedDone = savedDone;
 let entries = [];
 
 // 비밀번호는 DB에 안 남김 — 이 탭에서만 기억(sessionStorage, 아이디별)
@@ -578,8 +582,9 @@ async function startProcess() {
 function handleExcelFile(file) {
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = e => {
+  reader.onload = async e => {
     try {
+      await savedReady;
       const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
       const ws = wb.Sheets[wb.SheetNames[0]];
       const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
@@ -685,11 +690,10 @@ renderList();
 
   const dataRef = ref(db, `users/${userId}/bizfit_cleanup`);
 
-  window.fbSave = (data) => set(dataRef, data).catch(e => console.error('Firebase 저장 실패:', e));
-
   // 메인이 이미 받아 둔 값을 받음(연결을 새로 맺지 않음). 페이지만 따로 열었을 때는 직접 읽음
   const saved = window.parent.loadUserData ? window.parent.loadUserData('bizfit_cleanup') : get(dataRef).then(snap => snap.val());
   saved.then((data) => {
+    window.fbSave = (data) => set(dataRef, data).catch(e => console.error('Firebase 저장 실패:', e));   // 받은 뒤에만 저장(못 받았으면 기존 목록을 덮지 않게)
     if (Array.isArray(data) && data.length > 0) {
       const pws = JSON.parse(sessionStorage.getItem(PW_KEY) || '{}');
       const hadPw = data.some(e => e.pw);
@@ -698,7 +702,10 @@ renderList();
       renderList();
       if (entries.some(e => !e.pw)) addLog('⚠️ 비밀번호는 저장하지 않습니다 — 실행 전 엑셀을 다시 등록해 주세요.', 'warn');
     }
-  }).catch(e => console.error('저장 목록 불러오기 실패:', e));
+  }).catch(e => {
+    console.error('저장 목록 불러오기 실패:', e);
+    addLog('⚠️ 저장된 목록을 불러오지 못했습니다 — 지금 넣는 목록은 저장되지 않습니다. 새로고침해 주세요.', 'warn');
+  }).finally(() => window.savedDone());
 
 </script>
 

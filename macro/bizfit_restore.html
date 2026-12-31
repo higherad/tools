@@ -56,6 +56,7 @@
   .bulk-scroll { max-height: 320px; overflow-y: auto; overflow-x: auto; border: 1px solid #e4e7ef; border-radius: 8px; margin-bottom: 14px; }
   .btn-confirm  { background: #16234f; color: #fff; flex: 1; font-size: 14px; font-weight: 800; padding: 11px; border-radius: 8px; }
   .btn-confirm:hover { background: #30438a; }
+  .btn-confirm:disabled { background: #b4bbcd; cursor: not-allowed; }
   .btn-cancel   { background: #f4f5f9; color: #5f6880; flex: 1; font-size: 14px; font-weight: 700; padding: 11px; border-radius: 8px; }
   .btn-cancel:hover { background: #e4e7ef; }
 
@@ -299,7 +300,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn btn-cancel" onclick="closeModal()">취소</button>
-      <button class="btn btn-confirm" onclick="confirmRestore()">설정하기</button>
+      <button class="btn btn-confirm" id="btn-confirm" onclick="confirmRestore()">설정하기</button>
     </div>
   </div>
 </div>
@@ -547,11 +548,13 @@ async function openModal(idx) {
   document.getElementById('modal-biz-name').textContent     = item.biz_name     || '—';
   document.getElementById('modal-cash-sales').textContent   = '조회 중...';
   document.getElementById('modal-cash-branch').textContent  = '조회 중...';
+  document.getElementById('btn-confirm').disabled = true;   // 금액이 나온 뒤에 누르게(일괄 복구와 같음)
   document.getElementById('modal-overlay').classList.add('open');
 
   let ok = false;
   try { ok = await fetchForm(item); } catch { /* 아래에서 조회 실패 표시 */ }
   if (modalItem !== item) return;
+  document.getElementById('btn-confirm').disabled = false;
   document.getElementById('modal-cash-sales').textContent  = ok ? fmtCash(item.cash_sales)  : '조회 실패';
   document.getElementById('modal-cash-branch').textContent = ok ? fmtCash(item.cash_branch) : '조회 실패';
 }

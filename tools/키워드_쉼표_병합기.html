@@ -95,8 +95,8 @@
       </div>
       <div class="run">
         <button id="random-toggle" aria-pressed="false">순서 섞기</button>
-        <label>그룹당 키워드 <input id="base-count" type="number" min="1" value="4"></label>
-        <label>그룹 수 <input id="group-count" type="number" min="1" value="4"></label>
+        <label>그룹당 키워드 <input id="base-count" type="number" min="1" value="4" disabled></label>
+        <label>그룹 수 <input id="group-count" type="number" min="1" value="4" disabled></label>
         <button id="convert" class="go">병합하기</button>
       </div>
       <div class="run"><button id="split" class="go">분리하기</button></div>
@@ -273,8 +273,9 @@
   $('split-clear').addEventListener('click', () => clearCard(splitKeywordsEl, 'split-info'));
 
   // ── Firebase (부모 창 연동) ──
+  let loaded = false;   // 저장값을 받기 전엔 칸을 잠그고, 못 받았으면 저장 안 함(두 값을 같이 저장해 안 바꾼 값이 기본값으로 덮임)
   function saveToServer() {
-    if (window.parent && window.parent.saveKeywordMergerData) {
+    if (loaded && window.parent && window.parent.saveKeywordMergerData) {
       window.parent.saveKeywordMergerData({
         baseCount: baseCountEl.value,
         groupCount: groupCountEl.value
@@ -291,10 +292,14 @@
   baseCountEl.addEventListener('change', saveToServer);
   groupCountEl.addEventListener('change', saveToServer);
 
-  window.onload = () => {
-    if (window.parent && window.parent.loadKeywordMergerData) {
-      window.parent.loadKeywordMergerData().then(data => window.applyKeywordMergerData(data));
-    }
+  window.onload = async () => {
+    try {
+      if (window.parent && window.parent.loadKeywordMergerData) {
+        window.applyKeywordMergerData(await window.parent.loadKeywordMergerData());
+        loaded = true;
+      }
+    } catch (e) { console.error('병합기 설정 불러오기 실패:', e); }
+    baseCountEl.disabled = groupCountEl.disabled = false;
   };
 </script>
 
