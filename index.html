@@ -500,10 +500,11 @@
       $('pickList').innerHTML = (my[slot] && !q ? `<button class="row" data-pick="">${icon('close')}<span>이 자리 비우기</span></button>` : '')
         + (rows || '<div class="none">찾는 이름이 없습니다</div>');
     }
-    $('editBtn').onclick = () => { if (myReady) { editing = !editing; renderMy(); } };
+    const canEditMy = () => myReady || (alert('바로가기를 아직 불러오지 못해 바꿀 수 없습니다. 잠시 후 다시 눌러 주세요. 계속되면 새로고침해 주세요.'), false);
+    $('editBtn').onclick = () => { if (canEditMy()) { editing = !editing; renderMy(); } };
     $('my').addEventListener('click', (e) => {
       const b = e.target.closest('[data-slot]');
-      if (!b || !myReady) return;
+      if (!b || !canEditMy()) return;
       slot = +b.dataset.slot;
       const own = typeof my[slot] === 'object' ? my[slot] : { n: '', u: '' };
       $('pickTitle').textContent = `${slot + 1}번째 자리에 넣을 바로가기`;
@@ -762,7 +763,8 @@
       }, (err) => {
         console.error('유저 데이터 구독 실패', err);
         showName(localStorage.getItem('ha_name') || currentUserId);
-        if (my) myReady = true; else setShortcuts({});
+        myReady = false; // 저장된 값을 모르니 보여주기만 함 — 바꾸면 저장된 4칸을 덮음
+        if (!my) $('my').innerHTML = '<div class="none" style="grid-column:1/-1">바로가기를 불러오지 못했습니다. 새로고침해 주세요</div>';
       });
     }
 

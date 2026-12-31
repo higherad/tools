@@ -64,6 +64,8 @@
   .r-list label:has(:checked) { background: #e8ecf8; font-weight: 600; }
   .r-list input { flex-shrink: 0; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--navy); }
 
+  .sheet [inert] { opacity: .45; transition: opacity 0s .2s; } /* 금방 끝나면 깜빡이지 않게 */
+
   @media (max-width: 760px) {
     body { padding: 12px; }
     .tabs { display: flex; overflow-x: auto; }
@@ -190,16 +192,25 @@ function autoSave() {
     window.parent.saveSeoData?.(currentSlot, data, { ...names });
 }
 
+// 불러오는 동안 입력·생성 잠금 — 먼저 적은 글자가 불러온 값에 덮이지 않게
+const lock = on => document.querySelectorAll('.groups, .run').forEach(el => { el.inert = on; });
+
 // 4. 저장 전환 (서버 데이터 요청)
 function switchSlot(slotNum) {
     currentSlot = slotNum;
     drawTabs();
     if (!window.parent.loadSeoData) return;
     isLoading = true;
+    lock(true);
     window.parent.loadSeoData(slotNum).then(res => {
         if (slotNum !== currentSlot) return; // 그새 다른 저장을 고름
         slots = { ...res.slots };
         applyServerData(res.slotData, res.slotNames);
+    }).catch(e => { // isLoading은 켜 둠 — 못 받은 저장을 덮지 않게
+        console.error('저장값 불러오기 실패:', e);
+        if (slotNum !== currentSlot) return;
+        lock(false);
+        alert('저장된 단어를 불러오지 못했습니다. 지금 적는 내용은 저장되지 않으니 새로고침해 주세요.');
     });
 }
 
@@ -214,6 +225,7 @@ function applyServerData(data, slotNames) {
         setPos(i, g.pos || undefined);
     });
     isLoading = false;
+    lock(false);
     drawTabs();
 }
 
